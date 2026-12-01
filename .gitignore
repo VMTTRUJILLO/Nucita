@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.apk
+*.aab
+*.zip
+*.tar.gz
+*.keystore
+*.jks
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/
+android/local.properties
+.DS_Store
+

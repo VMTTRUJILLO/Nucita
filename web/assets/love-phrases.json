@@ -1,0 +1,555 @@
+[
+  {
+    "language": "Español",
+    "languageEn": "Spanish",
+    "text": "Te amo"
+  },
+  {
+    "language": "Inglés",
+    "languageEn": "English",
+    "text": "I love you"
+  },
+  {
+    "language": "Francés",
+    "languageEn": "French",
+    "text": "Je t’aime"
+  },
+  {
+    "language": "Italiano",
+    "languageEn": "Italian",
+    "text": "Ti amo"
+  },
+  {
+    "language": "Portugués",
+    "languageEn": "Portuguese",
+    "text": "Eu te amo"
+  },
+  {
+    "language": "Alemán",
+    "languageEn": "German",
+    "text": "Ich liebe dich"
+  },
+  {
+    "language": "Neerlandés",
+    "languageEn": "Dutch",
+    "text": "Ik hou van jou"
+  },
+  {
+    "language": "Sueco",
+    "languageEn": "Swedish",
+    "text": "Jag älskar dig"
+  },
+  {
+    "language": "Noruego",
+    "languageEn": "Norwegian",
+    "text": "Jeg elsker deg"
+  },
+  {
+    "language": "Danés",
+    "languageEn": "Danish",
+    "text": "Jeg elsker dig"
+  },
+  {
+    "language": "Finés",
+    "languageEn": "Finnish",
+    "text": "Minä rakastan sinua"
+  },
+  {
+    "language": "Islandés",
+    "languageEn": "Icelandic",
+    "text": "Ég elska þig"
+  },
+  {
+    "language": "Polaco",
+    "languageEn": "Polish",
+    "text": "Kocham cię"
+  },
+  {
+    "language": "Checo",
+    "languageEn": "Czech",
+    "text": "Miluji tě"
+  },
+  {
+    "language": "Eslovaco",
+    "languageEn": "Slovak",
+    "text": "Ľúbim ťa"
+  },
+  {
+    "language": "Esloveno",
+    "languageEn": "Slovenian",
+    "text": "Ljubim te"
+  },
+  {
+    "language": "Maorí",
+    "languageEn": "Māori",
+    "text": "Kei te aroha au ki a koe"
+  },
+  {
+    "language": "Serbio",
+    "languageEn": "Serbian",
+    "text": "Волим те",
+    "romanization": "Volim te"
+  },
+  {
+    "language": "Hawaiano",
+    "languageEn": "Hawaiian",
+    "text": "Aloha wau iā ʻoe"
+  },
+  {
+    "language": "Macedonio",
+    "languageEn": "Macedonian",
+    "text": "Те сакам",
+    "romanization": "Te sakam"
+  },
+  {
+    "language": "Búlgaro",
+    "languageEn": "Bulgarian",
+    "text": "Обичам те",
+    "romanization": "Obicham te"
+  },
+  {
+    "language": "Rumano",
+    "languageEn": "Romanian",
+    "text": "Te iubesc"
+  },
+  {
+    "language": "Húngaro",
+    "languageEn": "Hungarian",
+    "text": "Szeretlek"
+  },
+  {
+    "language": "Griego",
+    "languageEn": "Greek",
+    "text": "Σ’ αγαπώ",
+    "romanization": "S’agapó"
+  },
+  {
+    "language": "Ruso",
+    "languageEn": "Russian",
+    "text": "Я тебя люблю",
+    "romanization": "Ya tebya lyublyu"
+  },
+  {
+    "language": "Ucraniano",
+    "languageEn": "Ukrainian",
+    "text": "Я тебе кохаю",
+    "romanization": "Ya tebe kokhayu"
+  },
+  {
+    "language": "Bielorruso",
+    "languageEn": "Belarusian",
+    "text": "Я цябе кахаю",
+    "romanization": "Ya tsyabe kakhayu"
+  },
+  {
+    "language": "Lituano",
+    "languageEn": "Lithuanian",
+    "text": "Aš tave myliu"
+  },
+  {
+    "language": "Letón",
+    "languageEn": "Latvian",
+    "text": "Es tevi mīlu"
+  },
+  {
+    "language": "Estonio",
+    "languageEn": "Estonian",
+    "text": "Ma armastan sind"
+  },
+  {
+    "language": "Albanés",
+    "languageEn": "Albanian",
+    "text": "Të dua"
+  },
+  {
+    "language": "Euskera",
+    "languageEn": "Basque",
+    "text": "Maite zaitut"
+  },
+  {
+    "language": "Catalán",
+    "languageEn": "Catalan",
+    "text": "T’estimo"
+  },
+  {
+    "language": "Gallego",
+    "languageEn": "Galician",
+    "text": "Ámote"
+  },
+  {
+    "language": "Galés",
+    "languageEn": "Welsh",
+    "text": "Rwy’n dy garu di"
+  },
+  {
+    "language": "Irlandés",
+    "languageEn": "Irish",
+    "text": "Tá grá agam duit"
+  },
+  {
+    "language": "Gaélico escocés",
+    "languageEn": "Scottish Gaelic",
+    "text": "Tha gaol agam ort"
+  },
+  {
+    "language": "Bretón",
+    "languageEn": "Breton",
+    "text": "Me az kar"
+  },
+  {
+    "language": "Maltés",
+    "languageEn": "Maltese",
+    "text": "Inħobbok"
+  },
+  {
+    "language": "Luxemburgués",
+    "languageEn": "Luxembourgish",
+    "text": "Ech hunn dech gär"
+  },
+  {
+    "language": "Esperanto",
+    "languageEn": "Esperanto",
+    "text": "Mi amas vin",
+    "note": "Lengua construida."
+  },
+  {
+    "language": "Latín",
+    "languageEn": "Latin",
+    "text": "Te amo",
+    "note": "Lengua clásica."
+  },
+  {
+    "language": "Turco",
+    "languageEn": "Turkish",
+    "text": "Seni seviyorum"
+  },
+  {
+    "language": "Azerí",
+    "languageEn": "Azerbaijani",
+    "text": "Mən səni sevirəm"
+  },
+  {
+    "language": "Armenio",
+    "languageEn": "Armenian",
+    "text": "Ես քեզ սիրում եմ",
+    "romanization": "Yes kez sirum em",
+    "note": "Forma armenia oriental."
+  },
+  {
+    "language": "Georgiano",
+    "languageEn": "Georgian",
+    "text": "მიყვარხარ",
+    "romanization": "Miq’varkhar"
+  },
+  {
+    "language": "Persa",
+    "languageEn": "Persian",
+    "text": "دوستت دارم",
+    "romanization": "Dooset dāram"
+  },
+  {
+    "language": "Árabe",
+    "languageEn": "Arabic",
+    "text": "أُحِبُّكِ",
+    "romanization": "Uḥibbuki",
+    "note": "Árabe estándar; dirigido a una mujer."
+  },
+  {
+    "language": "Hebreo",
+    "languageEn": "Hebrew",
+    "text": "אני אוהב אותך",
+    "romanization": "Ani ohev otakh",
+    "note": "Hablante masculino que se dirige a una mujer."
+  },
+  {
+    "language": "Kurdo",
+    "languageEn": "Kurdish",
+    "text": "Ez ji te hez dikim",
+    "note": "Variante kurmanji; no se cuenta sorani como otro idioma en esta colección."
+  },
+  {
+    "language": "Kazajo",
+    "languageEn": "Kazakh",
+    "text": "Мен сені сүйемін",
+    "romanization": "Men seni süyemin"
+  },
+  {
+    "language": "Kirguís",
+    "languageEn": "Kyrgyz",
+    "text": "Мен сени сүйөм",
+    "romanization": "Men seni süyöm"
+  },
+  {
+    "language": "Uzbeko",
+    "languageEn": "Uzbek",
+    "text": "Men seni sevaman"
+  },
+  {
+    "language": "Tayiko",
+    "languageEn": "Tajik",
+    "text": "Ман туро дӯст медорам",
+    "romanization": "Man turo dūst medoram"
+  },
+  {
+    "language": "Mongol",
+    "languageEn": "Mongolian",
+    "text": "Би чамд хайртай",
+    "romanization": "Bi chamd khairtai"
+  },
+  {
+    "language": "Hindi",
+    "languageEn": "Hindi",
+    "text": "मैं तुमसे प्यार करता हूँ",
+    "romanization": "Main tumse pyār kartā hūn",
+    "note": "Forma de un hablante masculino."
+  },
+  {
+    "language": "Urdu",
+    "languageEn": "Urdu",
+    "text": "میں تم سے محبت کرتا ہوں",
+    "romanization": "Main tum se mohabbat kartā hūn",
+    "note": "Forma de un hablante masculino."
+  },
+  {
+    "language": "Bengalí",
+    "languageEn": "Bengali",
+    "text": "আমি তোমাকে ভালোবাসি",
+    "romanization": "Ami tomake bhalobashi"
+  },
+  {
+    "language": "Panyabí",
+    "languageEn": "Punjabi",
+    "text": "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ",
+    "romanization": "Main tainu piār kardā hān",
+    "note": "Forma de un hablante masculino; escritura gurmukhi."
+  },
+  {
+    "language": "Maratí",
+    "languageEn": "Marathi",
+    "text": "मी तुझ्यावर प्रेम करतो",
+    "romanization": "Mī tujhyāvar prem karto",
+    "note": "Forma de un hablante masculino."
+  },
+  {
+    "language": "Guyaratí",
+    "languageEn": "Gujarati",
+    "text": "હું તને પ્રેમ કરું છું",
+    "romanization": "Huṁ tane prem karuṁ chuṁ"
+  },
+  {
+    "language": "Tamil",
+    "languageEn": "Tamil",
+    "text": "நான் உன்னைக் காதலிக்கிறேன்",
+    "romanization": "Nāṉ uṉṉaik kātalikkiṟēṉ"
+  },
+  {
+    "language": "Telugu",
+    "languageEn": "Telugu",
+    "text": "నేను నిన్ను ప్రేమిస్తున్నాను",
+    "romanization": "Nēnu ninnu prēmistunnānu"
+  },
+  {
+    "language": "Canarés",
+    "languageEn": "Kannada",
+    "text": "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ",
+    "romanization": "Nānu ninnannu prītisuttēne"
+  },
+  {
+    "language": "Malayalam",
+    "languageEn": "Malayalam",
+    "text": "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു",
+    "romanization": "Ñān ninne snēhikkunnu"
+  },
+  {
+    "language": "Nepalí",
+    "languageEn": "Nepali",
+    "text": "म तिमीलाई माया गर्छु",
+    "romanization": "Ma timīlāī māyā garchu"
+  },
+  {
+    "language": "Cingalés",
+    "languageEn": "Sinhala",
+    "text": "මම ඔයාට ආදරෙයි",
+    "romanization": "Mama oyāṭa ādareyi"
+  },
+  {
+    "language": "Tailandés",
+    "languageEn": "Thai",
+    "text": "ผมรักคุณ",
+    "romanization": "Phom rak khun",
+    "note": "Pronombre de hablante masculino."
+  },
+  {
+    "language": "Lao",
+    "languageEn": "Lao",
+    "text": "ຂ້ອຍຮັກເຈົ້າ",
+    "romanization": "Khoy hak chao"
+  },
+  {
+    "language": "Jemer",
+    "languageEn": "Khmer",
+    "text": "ខ្ញុំស្រឡាញ់អ្នក",
+    "romanization": "Khnhom sralanh anak"
+  },
+  {
+    "language": "Samoano",
+    "languageEn": "Samoan",
+    "text": "Ou te alofa ia te oe"
+  },
+  {
+    "language": "Vietnamita",
+    "languageEn": "Vietnamese",
+    "text": "Anh yêu em",
+    "note": "Forma afectuosa habitual de un hombre hacia su pareja; los pronombres dependen de la relación y la edad."
+  },
+  {
+    "language": "Indonesio",
+    "languageEn": "Indonesian",
+    "text": "Aku cinta kamu"
+  },
+  {
+    "language": "Malayo",
+    "languageEn": "Malay",
+    "text": "Saya sayang kamu"
+  },
+  {
+    "language": "Javanés",
+    "languageEn": "Javanese",
+    "text": "Aku tresna karo kowe",
+    "note": "Registro informal (ngoko)."
+  },
+  {
+    "language": "Sundanés",
+    "languageEn": "Sundanese",
+    "text": "Abdi bogoh ka anjeun"
+  },
+  {
+    "language": "Tagalo",
+    "languageEn": "Tagalog",
+    "text": "Mahal kita"
+  },
+  {
+    "language": "Cebuano",
+    "languageEn": "Cebuano",
+    "text": "Gihigugma ko ikaw"
+  },
+  {
+    "language": "Chino mandarín",
+    "languageEn": "Mandarin Chinese",
+    "text": "我爱你",
+    "romanization": "Wǒ ài nǐ",
+    "note": "Mandarín; escritura simplificada. No se cuentan variantes chinas adicionales."
+  },
+  {
+    "language": "Japonés",
+    "languageEn": "Japanese",
+    "text": "愛してる",
+    "romanization": "Aishiteru",
+    "note": "Expresión intensa; no es la única manera habitual de expresar afecto."
+  },
+  {
+    "language": "Coreano",
+    "languageEn": "Korean",
+    "text": "사랑해",
+    "romanization": "Saranghae"
+  },
+  {
+    "language": "Suajili",
+    "languageEn": "Swahili",
+    "text": "Ninakupenda"
+  },
+  {
+    "language": "Afrikáans",
+    "languageEn": "Afrikaans",
+    "text": "Ek het jou lief"
+  },
+  {
+    "language": "Zulú",
+    "languageEn": "Zulu",
+    "text": "Ngiyakuthanda"
+  },
+  {
+    "language": "Xhosa",
+    "languageEn": "Xhosa",
+    "text": "Ndiyakuthanda"
+  },
+  {
+    "language": "Shona",
+    "languageEn": "Shona",
+    "text": "Ndinokuda"
+  },
+  {
+    "language": "Chichewa",
+    "languageEn": "Chichewa",
+    "text": "Ndimakukonda"
+  },
+  {
+    "language": "Kinyarwanda",
+    "languageEn": "Kinyarwanda",
+    "text": "Ndagukunda"
+  },
+  {
+    "language": "Somalí",
+    "languageEn": "Somali",
+    "text": "Waan ku jeclahay"
+  },
+  {
+    "language": "Amárico",
+    "languageEn": "Amharic",
+    "text": "አፈቅርሻለሁ",
+    "romanization": "Afekrishalehu",
+    "note": "Dirigido a una mujer."
+  },
+  {
+    "language": "Yoruba",
+    "languageEn": "Yoruba",
+    "text": "Mo nífẹ̀ẹ́ rẹ"
+  },
+  {
+    "language": "Igbo",
+    "languageEn": "Igbo",
+    "text": "A hụrụ m gị n’anya"
+  },
+  {
+    "language": "Hausa",
+    "languageEn": "Hausa",
+    "text": "Ina son ki",
+    "note": "Dirigido a una mujer."
+  },
+  {
+    "language": "Wólof",
+    "languageEn": "Wolof",
+    "text": "Dama là bëgg"
+  },
+  {
+    "language": "Lingala",
+    "languageEn": "Lingala",
+    "text": "Nalingi yo"
+  },
+  {
+    "language": "Malgache",
+    "languageEn": "Malagasy",
+    "text": "Tiako ianao"
+  },
+  {
+    "language": "Sesotho",
+    "languageEn": "Sesotho",
+    "text": "Ke a o rata"
+  },
+  {
+    "language": "Setsuana",
+    "languageEn": "Setswana",
+    "text": "Ke a go rata"
+  },
+  {
+    "language": "Bambara",
+    "languageEn": "Bambara",
+    "text": "Ne b’i kanu"
+  },
+  {
+    "language": "Fula",
+    "languageEn": "Fula",
+    "text": "Miɗo yiɗi ma",
+    "note": "Variante pulaar; no se cuentan fulfulde y pulaar por separado."
+  }
+]

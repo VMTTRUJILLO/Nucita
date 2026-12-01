@@ -1,0 +1,63 @@
+package com.nucita.game;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.view.View;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.util.Collections;
+
+/** Offline-only shell. Every HTTPS request is served from APK assets; no permissions or JS bridge. */
+public class MainActivity extends Activity {
+    private WebView webView;
+    @Override public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        webView = new WebView(this);
+        webView.setBackgroundColor(0xFF231B33);
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setMediaPlaybackRequiresUserGesture(true);
+        settings.setSupportZoom(false);
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+        webView.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return !"nucita.local".equals(request.getUrl().getHost());
+            }
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                String host = request.getUrl().getHost();
+                String path = request.getUrl().getPath();
+                if (!"https".equals(request.getUrl().getScheme()) || !"nucita.local".equals(host) || path == null || path.contains("..") || path.contains("\\")) return missing();
+                if (path.equals("/")) path = "/index.html";
+                String type = path.endsWith(".js") ? "text/javascript" : path.endsWith(".css") ? "text/css" : path.endsWith(".svg") ? "image/svg+xml" : path.endsWith(".json") ? "application/json" : path.endsWith(".webmanifest") ? "application/manifest+json" : path.endsWith(".png") ? "image/png" : "text/html";
+                try {
+                    return new WebResourceResponse(type, "UTF-8", 200, "OK", Collections.singletonMap("Cache-Control", "no-cache"), getAssets().open("game" + path));
+                } catch (IOException error) { return missing(); }
+            }
+        });
+        setContentView(webView);
+        immersive();
+        webView.loadUrl("https://nucita.local/index.html");
+    }
+    private static WebResourceResponse missing() {
+        return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
+    }
+    @SuppressWarnings("deprecation") private void immersive() {
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+    }
+    @Override public void onWindowFocusChanged(boolean hasFocus) { super.onWindowFocusChanged(hasFocus); if (hasFocus) immersive(); }
+    @Override protected void onPause() { webView.evaluateJavascript("window.nucitaPause && window.nucitaPause()", null); webView.onPause(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); if (webView != null) webView.onResume(); }
+    @SuppressWarnings("deprecation") @Override public void onBackPressed() {
+        webView.evaluateJavascript("window.nucitaBack ? window.nucitaBack() : false", result -> { if ("false".equals(result)) finish(); });
+    }
+    @Override protected void onDestroy() { webView.destroy(); super.onDestroy(); }
+}
