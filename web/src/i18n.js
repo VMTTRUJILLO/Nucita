@@ -18,3 +18,6 @@ Object.assign(EN, {
   help1:'Move with A / D or the arrows. Jump with Space, W or ↑. Shoot hearts with F or J. On mobile, use the buttons on the screen.',
   help4:'Every month grows harder: dodge spikes, steam and fireballs. Shoot hearts to defeat the gossips. Approach your partner: a kiss protects you from them for 30 seconds. Follow the twelve flags to the letter.'
 });
+
+Object.assign(ES_EXTRA, {musicIncluded:'Incluida · repetición automática',musicLoading:'Preparando nuestra canción…',musicUnavailable:'No se pudo cargar la canción. Vuelve a abrir el juego.'});
+Object.assign(EN, {musicIncluded:'Included · automatic repeat',musicLoading:'Getting our song ready…',musicUnavailable:'The song could not load. Please reopen the game.',officialMusicNote:'Our official soundtrack, included in the game. It starts with your first tap and repeats when it ends.'});

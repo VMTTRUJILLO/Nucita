@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
     }
     @Override public void onWindowFocusChanged(boolean hasFocus) { super.onWindowFocusChanged(hasFocus); if (hasFocus) immersive(); }
     @Override protected void onPause() { webView.evaluateJavascript("window.nucitaPause && window.nucitaPause()", null); webView.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); if (webView != null) webView.onResume(); }
+    @Override protected void onResume() { super.onResume(); if (webView != null) { webView.onResume(); webView.evaluateJavascript("window.nucitaResume && window.nucitaResume()", null); } }
     @SuppressWarnings("deprecation") @Override public void onBackPressed() {
         webView.evaluateJavascript("window.nucitaBack ? window.nucitaBack() : false", result -> { if ("false".equals(result)) finish(); });
     }

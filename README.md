@@ -1,8 +1,8 @@
 # Nucita · Un año juntos ♡
 
-**Versión 1.2.0 — primer aniversario: 9 de diciembre de 2026.**
+**Versión 1.3.0 — primer aniversario: 9 de diciembre de 2026.**
 
-Un juego de plataformas 2D original, hecho para dos personas: doce meses de camino por Rivera, unas termales y un mirador en las montañas, con una carta al final. Los gráficos y la música original se generan en el propio juego. Las fotos originales no se publican en el repositorio; se usan como referencia visual para los personajes dibujados en píxeles.
+Un juego de plataformas 2D original, hecho para dos personas: doce meses de camino por Rivera, unas termales y un mirador en las montañas, con una carta al final. Los gráficos y los efectos se generan en el propio juego; la canción oficial viene incluida. Las fotos originales no se publican en el repositorio; se usan como referencia visual para los personajes dibujados en píxeles.
 
 ## Qué incluye
 
@@ -21,7 +21,7 @@ Un juego de plataformas 2D original, hecho para dos personas: doce meses de cami
 - Controles de teclado y controles táctiles con varios dedos a la vez.
 - APK Android con los mismos recursos incluidos, sin conexión, anuncios, cuentas ni permisos de cámara o ubicación.
 
-Las frases del túnel son **diálogos escritos**; el juego no contiene voces grabadas en 100 idiomas. La música original y los efectos son sintetizados. También puedes seleccionar un archivo de audio local en Ajustes. Las variantes lingüísticas están documentadas en [IDIOMAS.md](IDIOMAS.md).
+Las frases del túnel son **diálogos escritos**; el juego no contiene voces grabadas en 100 idiomas. La música oficial es «Por el Resto de Mi Vida», de Andrés Cepeda, a partir del MP3 aportado para este proyecto. Los efectos son sintetizados. Las variantes lingüísticas están documentadas en [IDIOMAS.md](IDIOMAS.md).
 
 ## Abrir en Visual Studio Code
 
@@ -60,15 +60,17 @@ Con PC y celular en la misma red Wi-Fi, ejecuta `npm run dev` en el PC. Busca su
 | Entrar al túnel / interactuar | E, S o ↓ | Botón E o Entrar |
 | Pausa | Escape o botón de pausa | Botón de pausa |
 
-La música comienza después de una interacción y de activar el sonido.
+La música viene activada y comienza con el primer clic, toque o tecla; después puedes silenciarla o ajustar el volumen. En la actualización 1.3 se activa una vez como música oficial y luego se conserva tu preferencia de sonido.
 
 ## Nuestra canción
 
-El selector está preparado para **«Por el Resto de Mi Vida» de Andrés Cepeda**, pero el audio **no está incluido**: hace falta aportar un archivo que se pueda usar. Mientras tanto suena la música original del juego.
+**«Por el Resto de Mi Vida» — Andrés Cepeda** viene incluida en `web/assets/audio/por-el-resto-de-mi-vida.mp3`. Es el archivo aportado para el proyecto, conservado sin recortes ni cambio de calidad (3 min 53 s, MP3 estéreo). No usa Spotify ni servicios de streaming.
 
-En **Ajustes → Nuestra canción → Elegir archivo de audio**, selecciona un MP3/M4A/OGG/WAV (máximo 50 MB). Se repite de fondo y respeta el volumen y la pausa. El archivo se conserva en ese navegador o APK mediante almacenamiento local; no se sube al repositorio ni a un servidor. Si el dispositivo no permite guardarlo, funciona durante esa sesión y el juego lo indica. El APK incluye un selector de audio de Android sin pedir acceso general al almacenamiento.
+Comienza tras la primera interacción con la página o aplicación. El mismo reproductor se conserva durante el menú, selección de personaje, cinemática, los tres escenarios, el túnel, los menús de pausa y la carta final. Al terminar vuelve automáticamente al inicio; cambiar de pantalla no reinicia la canción.
 
-Para incluir una canción autorizada en una futura compilación, coloca el archivo en `web/assets/audio/por-el-resto-de-mi-vida.mp3` y configura `STORY.music.file` en `web/config.js` con `./assets/audio/por-el-resto-de-mi-vida.mp3`. Después ejecuta de nuevo `npm run android:sync` y compila. El archivo incluido en `web/` se publicaría también con la web y el repositorio: usa esta opción solo para audio que puedas redistribuir.
+El volumen y el botón de sonido siguen disponibles. Al dejar la aplicación o pestaña en segundo plano, la música se detiene y retoma la misma posición al volver. El APK incluye el audio y puede reproducirlo sin conexión. En la web, la primera carga del audio necesita conexión.
+
+`web/config.js` contiene la ruta del audio y los datos de la canción. Si cambias ese archivo, ejecuta de nuevo `npm run android:sync` y compila el APK para incluirlo.
 
 ## Poner tu mensaje final
 
@@ -139,8 +141,7 @@ Salida: `android/app/build/outputs/apk/debug/app-debug.apk`. `android:sync` copi
 | `web/src/render.js` | Personajes, combate, besos y animación en Canvas |
 | `web/src/scenery.js` | Tres escenarios y plaza del festival |
 | `web/src/app.js` | Menús, teclado, táctil y diálogo de 100 idiomas |
-| `web/src/audio.js` | Música original, audio elegido y efectos |
-| `web/src/music-store.js` | Conservación del audio en el dispositivo |
+| `web/src/audio.js` | Canción oficial en bucle, volumen y efectos |
 | `web/src/i18n.js` | Traducciones de la interfaz |
 | `web/assets/love-phrases.json` | Las 100 expresiones |
 | `android/` | Aplicación nativa que contiene la web |
@@ -148,6 +149,6 @@ Salida: `android/app/build/outputs/apk/debug/app-debug.apk`. `android:sync` copi
 
 ## Validación
 
-`npm test` comprueba los 100 idiomas únicos, saltos con ambos personajes, caídas, datos de guardado inválidos, apertura única de regalos, entrada/salida del túnel y un recorrido completo mediante movimiento y saltos. También verifica que las patrullas no entren en huecos o trampas, el tiempo de aviso de los surtidores, la secuencia de la intro, dificultad por mes, disparos, resistencia de los enemigos, bloqueo de bolas de fuego y duración de 30 segundos del poder. No usa teletransporte en el recorrido completo. El APK se debe probar también en el celular de destino; una compilación correcta no sustituye esa prueba.
+`npm test` comprueba los 100 idiomas únicos, saltos con ambos personajes, caídas, datos de guardado inválidos, apertura única de regalos, entrada/salida del túnel y un recorrido completo mediante movimiento y saltos. También verifica que las patrullas no entren en huecos o trampas, el tiempo de aviso de los surtidores, la secuencia de la intro, dificultad por mes, disparos, resistencia de los enemigos, bloqueo de bolas de fuego y duración de 30 segundos del poder. No usa teletransporte en el recorrido completo. Las pruebas de audio verifican el inicio tras una interacción, repetición, continuidad, silencio y pausa en segundo plano. El APK se debe probar también en el celular de destino; una compilación correcta no sustituye esa prueba.
 
 Para una siguiente versión, actualiza `package.json` y `STORY.version` en `web/config.js`. El nombre de versión Android y su código se derivan de `package.json`.

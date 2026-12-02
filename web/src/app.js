@@ -1,4 +1,3 @@
-import { readMusic, writeMusic } from './music-store.js';
 import { STORY } from '../config.js';
 import { Game, CHAPTERS, CHAPTERS_EN, GIFT_TEXTS, GIFT_TEXTS_EN, WORLD_WIDTH, POWER_SECONDS, INTRO_SECONDS, introStage, sceneryForMonth } from './game.js';
 import { Renderer, drawPortrait } from './render.js';
@@ -8,14 +7,14 @@ const $=id=>document.getElementById(id);
 const storage={read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}},write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}};
 const SAVE_KEY='nucita-progress-v1',SETTINGS_KEY='nucita-settings-v1',LOVE_KEY='nucita-love-v1';
 const storedSettings=storage.read(SETTINGS_KEY,{});
-const settings={language:storedSettings?.language==='en'?'en':'es',volume:Number.isFinite(storedSettings?.volume)?Math.max(0,Math.min(100,storedSettings.volume)):50,audio:storedSettings?.audio===true,reduced:storedSettings?.reduced===true||matchMedia('(prefers-reduced-motion: reduce)').matches};
+const settings={language:storedSettings?.language==='en'?'en':'es',volume:Number.isFinite(storedSettings?.volume)?Math.max(0,Math.min(100,storedSettings.volume)):50,audio:storedSettings?.musicRevision===STORY.music.revision?storedSettings.audio!==false:true,musicRevision:STORY.music.revision,reduced:storedSettings?.reduced===true||matchMedia('(prefers-reduced-motion: reduce)').matches};
 const spanish={...ES_EXTRA};document.querySelectorAll('[data-i18n]').forEach(el=>spanish[el.dataset.i18n]=el.innerHTML.includes('<br>')?el.innerText:el.textContent);
 const t=key=>(settings.language==='en'?EN[key]:spanish[key])||spanish[key]||key;
 let phrases=[];try{const response=await fetch(new URL('../assets/love-phrases.json',import.meta.url));if(!response.ok)throw Error('phrases');phrases=await response.json();}catch{document.body.textContent='No se pudo cargar la aventura. Vuelve a abrir la página con conexión o reinicia la aplicación.';throw Error('Nucita: love phrases unavailable');}
-let screen='home',selected='her',toastTimer=null,autoTimer=null,lastSave=0,accumulator=0,introElapsed=0,lastIntroStage='',musicChosen=false;
+let screen='home',selected='her',toastTimer=null,autoTimer=null,lastSave=0,accumulator=0,introElapsed=0,lastIntroStage='';
 const loveSave=storage.read(LOVE_KEY,{}),seen=new Set((Array.isArray(loveSave?.seen)?loveSave.seen:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<100));
 let loveIndex=Number.isInteger(loveSave?.index)?Math.max(0,Math.min(99,loveSave.index)):0;
-const canvas=$('world'),renderer=new Renderer(canvas),sound=new AudioEngine();sound.enabled=settings.audio;sound.setVolume(settings.volume/100);
+const canvas=$('world'),renderer=new Renderer(canvas),sound=new AudioEngine();sound.setTrack(new URL(STORY.music.file,new URL('../',import.meta.url)).href,`${STORY.music.title} · ${STORY.music.artist}`);sound.enabled=settings.audio;sound.setVolume(settings.volume/100);sound.onTrackState=updateMusicStatus;
 const input={left:false,right:false,fire:false,firePressed:false,jumpPressed:false,jumpReleased:false,interactPressed:false};
 const heldKeys=new Set(),touchActions=new Map();
 const dialogs=[...document.querySelectorAll('dialog')];
@@ -51,8 +50,8 @@ function setScreen(next){
   if(inSession())canvas.focus({preventScroll:true});
 }
 function validSave(){const s=storage.read(SAVE_KEY,null);return [1,2].includes(s?.v)&&Number.isInteger(s.checkpoint)&&s.checkpoint>=0&&s.checkpoint<=11&&!s.finished;}
-function openDialog(dialog){clearInput();stopAuto();dialog.showModal();sound.paused=inSession();}
-for(const d of dialogs){d.addEventListener('close',()=>{clearInput();sound.paused=inSession()&&paused();if(inSession()&&!paused())canvas.focus({preventScroll:true});});}
+function openDialog(dialog){clearInput();stopAuto();dialog.showModal();}
+for(const d of dialogs){d.addEventListener('close',()=>{clearInput();sound.paused=document.hidden;if(inSession()&&!paused())canvas.focus({preventScroll:true});});}
 function pauseGame(){if(inSession()&&!paused()){if(active())saveProgress();openDialog($('pause-dialog'));}}
 function drawPortraits(){document.querySelectorAll('[data-portrait]').forEach(c=>drawPortrait(c,c.dataset.portrait));drawPortrait($('love-portrait'),'him');}
 function updateAudio(){const on=settings.audio;$('audio-enabled').checked=on;sound.enabled=on;sound.setVolume(settings.volume/100);$('sound-toggle').setAttribute('aria-label',t(on?'soundOn':'soundOff'));$('sound-toggle').title=t(on?'soundOn':'soundOff');$('sound-toggle').innerHTML=on?'<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 3c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/></svg>':'<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5ZM16 9l5 6m0-6-5 6"/></svg>';saveSettings();}
@@ -132,32 +131,20 @@ document.querySelectorAll('[data-touch]').forEach(button=>{
   const release=event=>{if(touchActions.get(event.pointerId)==='jump')input.jumpReleased=true;touchActions.delete(event.pointerId);syncMovement();};
   button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);button.addEventListener('contextmenu',e=>e.preventDefault());
 });
-document.addEventListener('visibilitychange',()=>{clearInput();if(document.hidden){stopAuto();if(inSession()){if(active())saveProgress();if(!dialogs.some(d=>d.open))openDialog($('pause-dialog'));}sound.paused=true;}else sound.paused=inSession()&&paused();});
+document.addEventListener('visibilitychange',()=>{clearInput();if(document.hidden){stopAuto();if(inSession()){if(active())saveProgress();if(!dialogs.some(d=>d.open))openDialog($('pause-dialog'));}sound.paused=true;}else sound.paused=document.hidden;});
 window.addEventListener('blur',()=>{clearInput();pauseGame();});window.addEventListener('pagehide',()=>{if(active())saveProgress();});
 window.addEventListener('resize',()=>renderer.resize());
 // Android invokes this on Back; it opens the same pause menu as Escape.
 window.nucitaBack=()=>{if($('settings-dialog').open)$('settings-dialog').close();else if($('help-dialog').open)$('help-dialog').close();else if($('phrases-dialog').open)$('phrases-dialog').close();else if($('pause-dialog').open)$('pause-dialog').close();else if(inSession())pauseGame();else if(screen!=='home')setScreen('home');else return false;return true;};
 window.nucitaPause=()=>{pauseGame();sound.paused=true;};
+window.nucitaResume=()=>{sound.paused=document.hidden;};
 
 function updateMusicStatus(){
-  $('music-status').textContent=sound.track?(t('musicReady')+' '+sound.trackName):t('musicPending');
-  $('music-reset').hidden=!sound.track;
+  $('music-status').textContent=t(sound.trackState==='error'?'musicUnavailable':sound.trackState==='ready'?'musicIncluded':'musicLoading');
 }
-$('music-file').addEventListener('change',async event=>{
-  const file=event.target.files?.[0];if(!file)return;musicChosen=true;
-  if(file.size>50*1024*1024){toast(t('musicTooLarge'));event.target.value='';return;}
-  $('music-status').textContent=t('musicLoading');
-  try{
-    await sound.setTrack(file,file.name);settings.audio=true;sound.unlock();updateAudio();
-    try{await writeMusic({blob:file,name:file.name});}catch{toast(t('musicSessionOnly'));}
-  }catch{toast(t('musicInvalid'));}
-  updateMusicStatus();event.target.value='';
-});
-$('music-reset').onclick=async()=>{musicChosen=true;sound.clearTrack();try{await writeMusic(null);}catch{}updateMusicStatus();};
-async function restoreMusic(){
-  try{const saved=await readMusic();if(musicChosen)return;if(saved?.blob)await sound.setTrack(saved.blob,saved.name);else if(STORY.music?.file)await sound.setTrack(new URL(STORY.music.file,new URL('../',import.meta.url)).href,`${STORY.music.title} · ${STORY.music.artist}`);}catch{}
-  updateMusicStatus();
-}
+// Browser audio begins on the first trusted click or key, including the home menu.
+document.addEventListener('click',()=>sound.unlock(),{once:true});
+document.addEventListener('keydown',()=>sound.unlock(),{once:true});
 
 let previous=performance.now(),hudTick=0;
 function frame(now){
@@ -173,4 +160,4 @@ function frame(now){
   hudTick+=dt;if(hudTick>.12){if(active())updateHud();hudTick=0;}
   requestAnimationFrame(frame);
 }
-translate();drawPortraits();setScreen('home');restoreMusic();requestAnimationFrame(frame);
+translate();drawPortraits();setScreen('home');requestAnimationFrame(frame);
