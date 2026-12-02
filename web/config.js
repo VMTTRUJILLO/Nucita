@@ -1,11 +1,11 @@
 // Tu carta se cambia aquí. Luego: npm run build (web) / npm run android:sync (APK).
 // Usa saltos de línea dentro de las comillas invertidas para separar párrafos.
 export const STORY = {
-  version: '1.1.0',
+  version: '1.2.0',
   music: {
-    title: 'Día tras día',
+    title: 'Por el Resto de Mi Vida',
     artist: 'Andrés Cepeda',
-    file: '', // Archivo autorizado, por ejemplo './assets/audio/dia-tras-dia.mp3'.
+    file: '', // Archivo autorizado, por ejemplo './assets/audio/por-el-resto-de-mi-vida.mp3'.
   },
   herName: 'Mi princesita chiquita de ojitos cafés',
   hisName: 'Mi bebé chiquito',

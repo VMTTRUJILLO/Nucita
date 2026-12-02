@@ -58,7 +58,7 @@ function drawPortraits(){document.querySelectorAll('[data-portrait]').forEach(c=
 function updateAudio(){const on=settings.audio;$('audio-enabled').checked=on;sound.enabled=on;sound.setVolume(settings.volume/100);$('sound-toggle').setAttribute('aria-label',t(on?'soundOn':'soundOff'));$('sound-toggle').title=t(on?'soundOn':'soundOff');$('sound-toggle').innerHTML=on?'<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 3c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/></svg>':'<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5ZM16 9l5 6m0-6-5 6"/></svg>';saveSettings();}
 function translate(){
   document.documentElement.lang=settings.language;document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
-  $('her-name').textContent=STORY.herName;$('his-name').textContent=STORY.hisName;$('language').value=settings.language;
+  $('song-title').textContent=`${STORY.music.title} · ${STORY.music.artist}`;$('her-name').textContent=STORY.herName;$('his-name').textContent=STORY.hisName;$('language').value=settings.language;
   $('phrase-search').placeholder=t('search');$('phrase-search').setAttribute('aria-label',t('search'));
   $('settings-open').setAttribute('aria-label',t('settings'));$('pause-open').setAttribute('aria-label',t('pauseLabel'));
   document.querySelectorAll('.close-button').forEach(b=>b.setAttribute('aria-label',t('close')));

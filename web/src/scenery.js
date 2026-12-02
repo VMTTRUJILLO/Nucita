@@ -184,53 +184,71 @@ function cabin(c,x,base) {
   fairyLights(c,x-8,x+223,base-83,13);lantern(c,x+105,base-94);
   px(c,x-15,base,245,7,'#baa58b');px(c,x-22,base+7,259,6,'#8f8a7a');
 }
-function stonePool(c,w,camera,t) {
-  px(c,0,371,w,75,'#5f8284');px(c,0,377,w,69,'#32656d');
-  px(c,0,385,w,61,'#32676f');px(c,0,421,w,25,'#356f77');
-  tiles(w,camera,.46,680,(x,i)=>{
-    // A staggered stone rim curves across the far side of each pool.
-    for(let j=0;j<30;j++) {
-      const xx=x+j*23,yy=369+Math.round(Math.sin(j*.15)*10/3)*3;
-      px(c,xx,yy,22,9,j%3?'#9caca6':'#c2c7b7');px(c,xx+3,yy+2,13,2,'#d5d4be');
-      px(c,xx,yy+9,22,3,'#4f6d6d');
-    }
-    // The near pool curves down at its sides; the level floor covers below 446.
-    for(let j=0;j<6;j++) {
-      const xx=x+27-j*9,yy=389+j*10;
-      px(c,xx,yy,31,11,j%2?'#99aaa6':'#bac1b4');px(c,xx+5,yy+2,18,2,'#d0cfbd');
-      px(c,x+620+j*8,yy,29,11,j%2?'#a8b6ad':'#819d9a');
-    }
-    for(let j=0;j<38;j++) {
-      const xx=x+rand(j+33)*640, yy=385+rand(j+81)*58;
-      const drift=Math.sin(t*1.1+j)*5, warm=j%4===0;
-      px(c,xx+drift,yy,6+rand(j)*24,2,warm?'#efb56c99':'#9bcac16b');
-      if(warm) px(c,xx+7-drift,yy+4,11,2,'#ffd28e55');
-    }
-    // Steam, rendered as sparse pale pixels, stays decorative.
-    for(let j=0;j<8;j++) {
-      const yy=370-((t*5+j*11)%39), xx=x+90+j*67+Math.sin(t*.6+j)*4;
-      px(c,xx,yy,13,2,'#d1dfce19');px(c,xx+5,yy-5,6,2,'#d1dfce14');
-    }
-  });
+function poolBasin(c,cx,cy,rx,ry,t,seed=0) {
+  // Nested stepped ellipses make the pools read as stone basins, not a river.
+  disk(c,cx,cy+4,rx+9,ry+7,'#26474c',4);
+  disk(c,cx,cy,rx,ry,'#aabaaa',4);
+  disk(c,cx,cy-2,rx-12,ry-10,'#398d92',3);
+  disk(c,cx,cy+10,rx-28,Math.max(8,ry-27),'#26737f',3);
+  for(let j=0;j<46;j++) {
+    const yy=cy-ry+16+rand(j+seed)*Math.max(8,ry*2-30);
+    const span=Math.sqrt(Math.max(0,1-((yy-cy)/ry)**2))*(rx-30);
+    const xx=cx+(rand(j+seed+96)*2-1)*span;
+    px(c,xx+Math.sin(t+j)*3,yy,6+rand(j+18)*19,2,j%5?'#8bd7cf66':'#edc07699');
+  }
+  // Individual cobbles follow the curved edge, with dark mortar and pale caps.
+  const stones=Math.max(28,Math.round(rx/6));
+  for(let j=0;j<stones;j++) {
+    const angle=j*Math.PI*2/stones,xx=cx+Math.cos(angle)*(rx-3),yy=cy+Math.sin(angle)*(ry-4);
+    const size=8+rand(j+seed)*6;
+    px(c,xx-size/2,yy-5,size,10,'#416568');
+    px(c,xx-size/2+1,yy-5,size-2,7,j%3?'#bac9bd':'#e0dcc6');
+    px(c,xx-size/2+2,yy-4,size-4,2,'#e4e4d1');
+  }
+  // Soft wisps in the background; dangerous jets have striped bases in render.js.
+  for(let j=0;j<6;j++) {
+    const rise=(t*7+j*13)%65,xx=cx-rx*.63+j*rx*.25+Math.sin(t*.8+j)*7;
+    c.save();c.globalAlpha=(1-rise/80)*.34;
+    disk(c,xx,cy-ry*.25-rise,15+rise*.15,5,'#e2f0df',3);
+    disk(c,xx+7,cy-ry*.25-rise-8,10,4,'#e2f0df',3);c.restore();
+  }
+}
+function swimmer(c,x,y,t,seed) {
+  const bob=Math.sin(t+seed)*1.3;
+  disk(c,x,y+7,15,3,'#a6d5c277',2);
+  px(c,x-6,y+1+bob,13,5,seed%2?'#ba8866':'#d2a47e');
+  px(c,x-3,y-8+bob,7,8,seed%2?'#ca9771':'#e0b48d');px(c,x-3,y-10+bob,7,4,'#413b36');
+  px(c,x-12,y+8,25,2,'#afdacf88');
 }
 function thermalPools(c,w,camera,t) {
-  gradient(c,w,[[0,'#27557f'],[.43,'#6992a8'],[.7,'#d8b4a0'],[1,'#6c7777']]);
-  for(let i=0;i<5;i++){const span=w+330,x=((i*313-camera*.06+t)%span+span)%span-150;cloud(c,x,83+rand(i+80)*114,.7+rand(i+13),'#d6c4c02b');}
-  ridge(c,w,camera*.1,289,96,'#4d6b72',22);ridge(c,w,camera*.19,320,92,'#355d61',7);
-  tiles(w,camera,.28,100,(x,i)=>tree(c,x,365,145+rand(i+17)*60,['#34534e','#3c6556','#2c5850','#376c59','#52816a'],i+33));
-  tiles(w,camera,.38,960,(x,i)=>{
-    palm(c,x+100,385,224,'#314f4c','#477260');palm(c,x+780,388,247,'#31564f','#507b61');
-    cabin(c,x+406,367);
-    tree(c,x+253,370,160,['#526043','#6a7051','#33644e','#477b59','#649062'],i+17);
-    fairyLights(c,x+70,x+411,315,21,t);fairyLights(c,x+635,x+910,313,24,t);
-    px(c,x+71,314,5,58,'#6d6853');px(c,x+909,313,5,60,'#6d6853');
-    // A low stone wall and fern beds along the pool deck.
-    for(let j=0;j<14;j++) {const xx=x+30+j*21;px(c,xx,360,20,11,j%2?'#9eaa98':'#b7bcaa');px(c,xx+3,362,12,2,'#d5d3bc');}
-  });
-  stonePool(c,w,camera,t);
-  tiles(w,camera,.58,710,(x,i)=>{
-    for(let j=0;j<4;j++) {const xx=x+690+j*6;px(c,xx,433-j*6,3,13+j*5,'#526f55');px(c,xx-5,433-j*6,11,3,'#6a8c66');}
-    px(c,x+694,439,30,6,'#7d8970');
+  gradient(c,w,[[0,'#175980'],[.38,'#3b7b91'],[.67,'#779e9e'],[1,'#244e58']]);
+  for(let i=0;i<5;i++){const span=w+330,x=((i*313-camera*.06+t)%span+span)%span-150;cloud(c,x,83+rand(i+80)*89,.7+rand(i+13),'#c7e2dc24');}
+  ridge(c,w,camera*.1,269,96,'#34656c',22);ridge(c,w,camera*.19,301,92,'#264e50',7);
+  tiles(w,camera,.27,110,(x,i)=>tree(c,x,331,170+rand(i+17)*70,['#304a3f','#3b604a','#244b3f','#32634c','#4f7c56'],i+33));
+  tiles(w,camera,.38,1000,(x,i)=>{
+    palm(c,x+77,344,269,'#203e3d','#3a6551');palm(c,x+917,348,280,'#23463e','#477b57');
+    tree(c,x+382,315,146,['#445c42','#596b4e','#2c593f','#417550','#669463'],i+7);
+    cabin(c,x+555,307);
+    fairyLights(c,x+65,x+552,253,35,t);fairyLights(c,x+785,x+958,250,25,t);
+    px(c,x+68,254,5,77,'#836b4e');px(c,x+955,250,5,85,'#836b4e');
+    px(c,x+34,298,5,43,'#654e3b');px(c,x+12,280,88,25,'#422f32');px(c,x+15,283,82,19,'#c59d69');
+    c.fillStyle='#293e3b';c.font='bold 12px monospace';c.textAlign='center';c.fillText('TERMALES',x+56,297,75);
+    px(c,x,337,1000,109,'#637e6d');
+    poolBasin(c,x+202,338,185,39,t,i*59);
+    swimmer(c,x+120,336,t,i);swimmer(c,x+250,348,t,i+1);
+    // A second, broad natural pool fills the foreground below the warm cabin.
+    poolBasin(c,x+615,419,360,82,t,i*71+15);
+    poolBasin(c,x+85,464,183,60,t,i+31);
+    // Small stone cascades connect the higher basin and the large lower one.
+    px(c,x+346,349,28,28,'#8caaa0');px(c,x+350,350,19,29,'#8dc8bd');
+    for(let k=0;k<3;k++)px(c,x+352+k*5,350,2,27,'#d2e9d766');
+    disk(c,x+359,379,27,5,'#b6e7d777',3);
+    // Reflections of the lanterns stretch across the water, away from the path.
+    for(let j=0;j<8;j++)for(let k=0;k<6;k++) {
+      const xx=x+557+j*25+Math.sin(t*1.2+j+k)*5,yy=365+k*9;
+      px(c,xx,yy,9+Math.sin(j+k)*4,2,k%2?'#eab06a99':'#f2cc8299');
+    }
+    for(let j=0;j<4;j++){const xx=x+985+j*5;px(c,xx,428-j*6,3,18+j*5,'#355943');px(c,xx-5,426-j*6,12,3,'#6a9264');}
   });
 }
 
@@ -255,37 +273,80 @@ function fieldHouse(c,x,y,s=1) {
   px(c,0,-37,57,37,'#d3c9ad');px(c,-7,-42,71,8,'#9b8e79');px(c,0,-50,57,8,'#b4a391');px(c,9,-57,39,7,'#b4a391');
   px(c,9,-24,10,12,'#5a6e69');px(c,40,-24,10,12,'#5a6e69');px(c,25,-25,10,25,'#746b58');px(c,0,-2,57,3,'#9b9f78');c.restore();
 }
+function telescope(c,x,y) {
+  // A fixed viewing telescope above the valley makes the lookout unmistakable.
+  px(c,x-4,y-36,7,36,'#4d5960');
+  for(let i=0;i<8;i++){px(c,x-4-i*2,y-23+i*3,4,4,'#6b7980');px(c,x+3+i*2,y-23+i*3,4,4,'#6b7980');}
+  px(c,x-9,y-41,17,8,'#738e97');
+  for(let i=0;i<7;i++){px(c,x-23+i*5,y-54+i*2,7,13,'#334e5a');px(c,x-23+i*5,y-53+i*2,7,5,'#b7d1d0');}
+  px(c,x-27,y-57,6,18,'#33404e');px(c,x-28,y-54,2,12,'#8ed9dc');px(c,x+11,y-41,8,6,'#273b4a');
+}
+function viewpoint(c,x,base,t) {
+  // The wooden terrace is high above the fields; rails remain behind the player.
+  px(c,x,base-15,462,15,'#907453');
+  for(let i=0;i<29;i++)px(c,x+i*16,base-14,14,13,i%2?'#a58c63':'#baa175');
+  for(let j=0;j<10;j++) {
+    const xx=x+j*49;
+    px(c,xx,base-66,7,53,'#4d5143');px(c,xx+1,base-66,3,51,'#d2b18b');
+    px(c,xx-2,base-70,11,5,'#eed1a0');
+  }
+  px(c,x,base-58,448,5,'#d4b28a');px(c,x,base-35,448,4,'#ac936f');
+  telescope(c,x+278,base-15);
+  px(c,x+49,base-137,5,122,'#655740');px(c,x+160,base-137,5,122,'#655740');
+  px(c,x+34,base-148,146,34,'#493e35');px(c,x+38,base-144,138,26,'#bd9262');
+  px(c,x+41,base-142,132,2,'#e5c795');
+  c.fillStyle='#302e30';c.font='bold 17px monospace';c.textAlign='center';c.fillText('MIRADOR',x+106,base-123,125);
+  // A bench looks out over the landscape, beside the telescope.
+  px(c,x+343,base-39,66,6,'#705337');px(c,x+343,base-24,66,5,'#a17d50');
+  px(c,x+348,base-18,5,15,'#574b37');px(c,x+400,base-18,5,15,'#574b37');
+  for(let j=0;j<3;j++)px(c,x+350+j*24,base-38,3,19,'#544b3a');
+}
 function countryside(c,w,camera,t) {
-  gradient(c,w,[[0,'#a1c6d7'],[.32,'#c9d6d4'],[.64,'#e6d5c1'],[1,'#93a57b']]);
-  glow(c,w*.64-camera*.015%80,105,72,'#fff0cb');disk(c,w*.64-camera*.015%80,105,23,23,'#f3e7c5');
-  for(let i=0;i<6;i++) {const span=w+400,x=((i*287-camera*.04+t*.7)%span+span)%span-180;cloud(c,x,82+rand(i+6)*100,1+rand(i+7)*.8,i%2?'#eeece166':'#c0d0d277');}
-  ridge(c,w,camera*.08,278,97,'#91aaa2',12);ridge(c,w,camera*.16,312,116,'#718d79',20);
-  ridge(c,w,camera*.24,355,136,'#5c7d60',2);
-  // Patchwork pasture on the slopes behind the walking path.
-  tiles(w,camera,.3,130,(x,i)=>{
-    const yy=342+Math.sin(i*.45)*16;
-    px(c,x,yy,113,12,'#7e996a');px(c,x+15,yy+12,119,8,'#88a275');
-    for(let k=0;k<3;k++)px(c,x+rand(i+k)*93,yy+rand(i+k+4)*18,16,3,'#789363');
+  gradient(c,w,[[0,'#87bdcf'],[.3,'#c4d8d8'],[.58,'#e7dcc4'],[1,'#b3bea0']]);
+  glow(c,w*.64-camera*.015%80,96,72,'#fff0cb');disk(c,w*.64-camera*.015%80,96,23,23,'#f7eac7');
+  for(let i=0;i<6;i++){const span=w+400,x=((i*287-camera*.04+t*.7)%span+span)%span-180;cloud(c,x,65+rand(i+6)*77,1+rand(i+7)*.8,i%2?'#f6f2e466':'#b9d3d577');}
+  // Four distant ridgelines frame an open valley far below the terrace.
+  ridge(c,w,camera*.045,238,47,'#a8bdba',12);
+  ridge(c,w,camera*.08,268,71,'#87a7a0',20);
+  ridge(c,w,camera*.13,304,78,'#6e9481',9);
+  tiles(w,camera,.17,820,(x,i)=>{
+    for(let j=0;j<10;j++){
+      const xx=x+j*86,yy=289+Math.sin(j*.7+i)*18;
+      px(c,xx,yy,78,21,j%2?'#8ca779':'#b2bc89');px(c,xx+12,yy+22,67,12,'#9caf7f');
+      fieldHouse(c,xx+12,yy+7,.19);
+    }
+    // A winding road and river are small enough to convey the height of the view.
+    for(let k=0;k<36;k++){
+      const yy=285+k*2,xx=x+443+Math.sin(k*.12)*96;
+      px(c,xx,yy,12+k*.15,3,'#d3c4a0');px(c,xx+100+Math.sin(k*.15)*23,yy+5,7,3,'#a6c9c2');
+    }
   });
-  px(c,0,377,w,69,'#8a9f68');px(c,0,412,w,34,'#93a86f');
-  tiles(w,camera,.36,840,(x,i)=>{
-    fieldHouse(c,x+100,376,.9);fieldHouse(c,x+177,384,.55);fieldHouse(c,x+690,379,.7);
-    canopy(c,x+478,386,.88);
-    tree(c,x+24,386,88,['#697054','#8a8a61','#4d7557','#658e61','#8ca16c'],i);
-    tree(c,x+257,394,74,['#63704e','#7b865c','#4c7453','#60875b','#7e9c68'],i+5);
-    car(c,x+597,393,'#c5c4b2',.44);car(c,x+755,391,'#7d9195',.36);
-    // Tiny fenced footpaths reflect the sloping pasture in the reference.
-    for(let j=0;j<14;j++) {px(c,x+8+j*19,406+j*.45,3,19,'#b8a47b');px(c,x+7+j*19,409+j*.45,22,3,'#d4c39a');px(c,x+7+j*19,417+j*.45,22,2,'#c5b18a');}
+  ridge(c,w,camera*.23,375,96,'#5c815b',2);
+  tiles(w,camera,.28,1050,(x,i)=>{
+    // A steep green side slope, like the mountain beside the reference viewpoint.
+    for(let j=0;j<1050;j+=8){
+      const u=j/1050,height=182*Math.exp(-(((j-790)/245)**2))*Math.sin(Math.PI*u)**.55;
+      const yy=Math.round((391-height)/4)*4;
+      px(c,x+j,yy,8,418-yy,'#61835c');
+      px(c,x+j,yy+3,8,4,'#729363');
+      if(j%40===0)px(c,x+j,yy+24+rand(j+i)*35,6,3,'#7d9b68');
+    }
+    tree(c,x+800,393,101,['#66704d','#7d8257','#446e4b','#5c8755','#819c68'],i);
   });
-  tiles(w,camera,.54,64,(x,i)=>{
-    px(c,x+8,432+rand(i)*10,2,8,'#667f51');px(c,x+5,431+rand(i)*10,3,2,'#d6cc85');
-    px(c,x+37,435,7,2,'#a5b67f');px(c,x+48,423,3,2,i%3?'#c0c38a':'#e3b69d');
+  px(c,0,407,w,39,'#809864');px(c,0,433,w,13,'#9bad75');
+  tiles(w,camera,.49,940,(x,i)=>{
+    canopy(c,x+692,385,.68);
+    px(c,x+597,407,184,25,'#9eac79');
+    tree(c,x+865,432,105,['#6f714e','#8a8860','#4d7554','#668b5d','#8ca16b'],i+5);
+    viewpoint(c,x+34,FLOOR,t);
+    // Steps up to the lookout terrace, on the grassy side.
+    for(let j=0;j<4;j++)px(c,x+498+j*15,FLOOR-13+j*3,18,5,'#c0b18b');
+    for(let j=0;j<12;j++){const xx=x+578+j*23;px(c,xx,436,2,7,'#5a784b');px(c,xx-2,433,5,3,'#d6d097');}
   });
-  // Distant birds are just three tiny strokes, with no gameplay collision.
-  for(let i=0;i<3;i++){const x=((w*.24+i*54+t*4-camera*.06)% (w+100)+w+100)%(w+100)-50,y=181+i*13;px(c,x,y,5,2,'#70868c');px(c,x+5,y+2,3,2,'#70868c');px(c,x+8,y,5,2,'#70868c');}
+  for(let i=0;i<3;i++){const x=((w*.24+i*54+t*4-camera*.06)%(w+100)+w+100)%(w+100)-50,y=175+i*13;px(c,x,y,5,2,'#63848b');px(c,x+5,y+2,3,2,'#63848b');px(c,x+8,y,5,2,'#63848b');}
 }
 
-/** Three distinct memories: Rivera at night, the thermal pools, and the hills. */
+/** Three distinct memories: Rivera at night, the thermal pools, and the scenic overlook. */
 export function drawEnvironment(c, { w, camera = 0, time = 0, zone = 0, reduced = false }) {
   c.save();c.imageSmoothingEnabled=false;
   const t = reduced ? 0 : time, scene=((Math.floor(zone)%3)+3)%3;

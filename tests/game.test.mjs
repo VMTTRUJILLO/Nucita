@@ -25,8 +25,8 @@ test('guardado validado, datos corruptos no rompen la partida',()=>{
 test('cada regalo se abre una sola vez y la meta emite una sola celebración',()=>{
   const events=[],g=new Game(e=>events.push(e));g.hitGift({id:0});g.hitGift({id:0});assert.equal(events.filter(e=>e.type==='gift').length,1);g.player.x=g.level.goal.x+40;for(let i=0;i<30;i++)g.update(1/60);assert.equal(events.filter(e=>e.type==='finish').length,1);
 });
-test('nivel: doce meses, doce saltos de agua y 120 corazones',()=>{
-  const level=createLevel();assert.equal(level.checkpoints.length,12);assert.equal(level.gaps.length,12);assert.equal(level.hearts.length,120);assert.ok(level.gaps.every(g=>g.w<=156));assert.equal(new Set(level.hearts.map(h=>h.id)).size,120);
+test('nivel: doce meses, 54 enemigos, doce huecos y 120 corazones',()=>{
+  const level=createLevel();assert.equal(level.enemies.length,54);assert.equal(new Set(level.enemies.map(e=>e.id)).size,54);assert.equal(level.checkpoints.length,12);assert.equal(level.gaps.length,12);assert.equal(level.hearts.length,120);assert.ok(level.gaps.every(g=>g.w<=156));assert.equal(new Set(level.hearts.map(h=>h.id)).size,120);
 });
 test('recorrido completo mediante movimiento y saltos, sin teletransporte',()=>{
   for(const character of ['her','him']){
@@ -67,11 +67,11 @@ test('los corazones derrotan al chismoso; los últimos meses requieren dos impac
     if(chapter===6){assert.equal(enemy.hp,1);g.update(1/60,{firePressed:true});for(let i=0;i<25;i++)g.update(1/60);assert.ok(g.defeated.has(enemy.id));}
   }
 });
-test('las palabras CHISME dañan sin poder y el aura las bloquea',()=>{
+test('las bolas de fuego dañan sin poder y el aura las bloquea',()=>{
   for(const protectedByKiss of [false,true]){
     const events=[],g=new Game(e=>events.push(e));g.player.x=870;g.level.enemies[0].shootTimer=0;
     if(protectedByKiss)g.lovePower=30;
-    g.update(1/60);assert.ok(g.projectiles.some(b=>b.kind==='gossip'&&b.vx<0));
+    g.update(1/60);assert.ok(g.projectiles.some(b=>b.kind==='fireball'&&b.vx<0));
     for(let i=0;i<70;i++)g.update(1/60);
     assert.equal(events.some(e=>e.type==='respawn'),!protectedByKiss);
     if(protectedByKiss)assert.ok(events.some(e=>e.type==='block'));
@@ -97,4 +97,21 @@ test('el túnel conserva el tiempo del poder y no dispara corazones',()=>{
   for(let i=0;i<300;i++)g.update(1/60,{fire:true});
   assert.equal(g.lovePower,19);assert.equal(g.projectiles.length,0);g.exitSecret();g.update(1/60);
   assert.ok(g.lovePower<19);
+});
+
+// Patrols must not walk into holes or onto traps, even at their furthest point.
+test('las patrullas tienen suelo seguro y el vapor avisa al menos un segundo',()=>{
+  const g=new Game();
+  for(const enemy of g.level.enemies){
+    const left=enemy.origin-enemy.range,right=enemy.origin+enemy.range+enemy.w;
+    assert.ok(g.level.grounds.some(b=>left>=b.x&&right<=b.x+b.w));
+    assert.ok(g.level.traps.every(b=>right<=b.x||left>=b.x+b.w));
+  }
+  const jet=g.level.traps.find(b=>b.kind==='steam');let warned=0,sawWarning=false;
+  for(let i=0;i<300;i++){
+    g.update(1/60);
+    if(jet.warning){warned+=1/60;sawWarning=true;}
+    if(jet.active&&sawWarning)break;
+  }
+  assert.ok(warned>=1,`aviso de ${warned} segundos`);
 });

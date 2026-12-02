@@ -1,8 +1,8 @@
 # Nucita · Un año juntos ♡
 
-**Versión 1.1.0 — primer aniversario: 9 de diciembre de 2026.**
+**Versión 1.2.0 — primer aniversario: 9 de diciembre de 2026.**
 
-Un juego de plataformas 2D original, hecho para dos personas: doce meses de camino por Rivera, unas termales y las montañas, con una carta al final. Los gráficos y la música original se generan en el propio juego. Las fotos originales no se publican en el repositorio; se usan como referencia visual para los personajes dibujados en píxeles.
+Un juego de plataformas 2D original, hecho para dos personas: doce meses de camino por Rivera, unas termales y un mirador en las montañas, con una carta al final. Los gráficos y la música original se generan en el propio juego. Las fotos originales no se publican en el repositorio; se usan como referencia visual para los personajes dibujados en píxeles.
 
 ## Qué incluye
 
@@ -11,9 +11,10 @@ Un juego de plataformas 2D original, hecho para dos personas: doce meses de cami
 - **Él:** “Mi bebé chiquito”, con gorra, camiseta azul y pantalón claro.
 - Cinemática de 19 segundos al empezar: un encuentro ficticio en las fiestas de agosto de Rivera, baile, beso y «¿Recuerdas que así fue como comenzó todo?». Se puede pausar o saltar.
 - Un nivel continuo de 20 480 unidades, 12 banderas y 120 corazones. La dificultad aumenta cada mes: disparos más rápidos y frecuentes, huecos más anchos, plataformas móviles, pinchos y trampas de vapor/viento con aviso. Sin vidas limitadas ni límite de tiempo.
-- Personas chismosas disparan la palabra **CHISME**. Dispara corazones para derrotarlas; en la segunda mitad resisten dos impactos.
+- 54 personas chismosas disparan **bolas de fuego** desde la boca, con 2–7 enemigos por mes. Dispara corazones para derrotarlas; en la segunda mitad resisten dos impactos.
 - Encuentros con el personaje contrario en los meses 3, 7 y 11: un beso activa **30 segundos** de protección frente a enemigos y sus disparos, y permite derrotarlos por contacto. Un aura de corazones y una cuenta regresiva muestran el poder. Cada encuentro se activa una vez; la pausa y el túnel no consumen el tiempo. Los huecos y las trampas siguen siendo peligrosos.
-- Tres escenarios originales en píxeles, cuatro meses por escenario: calle nocturna de Rivera (1–4), termales con cabaña y luces (5–8), montañas y carpa (9–12). Las fotografías de referencia no se incluyen.
+- Tres escenarios originales en píxeles, cuatro meses por escenario: calle nocturna de Rivera (1–4), termales de piscinas curvas de piedra, vapor y cabaña iluminada (5–8), mirador con terraza, barandas, telescopio, valle y carpa (9–12). Las fotografías de referencia no se incluyen.
+- Púas altas de color claro, señales amarillas, bases con franjas de peligro y bordes marcados en los huecos. Los surtidores de vapor y viento avisan durante al menos un segundo antes de activarse.
 - Guardado local al llegar a las banderas y durante la partida. Las caídas conservan los corazones. Se aceptan las partidas guardadas de la versión 1.0.
 - Un túnel junto al letrero **TE AMO**, cerca de la cuarta bandera. Dentro aparece él animado: 100 frases, reproducción secuencial, búsqueda y diez regalos que permiten saltar entre grupos de idiomas.
 - Carta final preparada para insertar tu mensaje. Por ahora muestra un marcador de sorpresa pendiente.
@@ -63,11 +64,11 @@ La música comienza después de una interacción y de activar el sonido.
 
 ## Nuestra canción
 
-El selector está preparado para **«Día tras día» de Andrés Cepeda**, pero el audio **no está incluido**: hace falta aportar un archivo que se pueda usar. Mientras tanto suena la música original del juego.
+El selector está preparado para **«Por el Resto de Mi Vida» de Andrés Cepeda**, pero el audio **no está incluido**: hace falta aportar un archivo que se pueda usar. Mientras tanto suena la música original del juego.
 
 En **Ajustes → Nuestra canción → Elegir archivo de audio**, selecciona un MP3/M4A/OGG/WAV (máximo 50 MB). Se repite de fondo y respeta el volumen y la pausa. El archivo se conserva en ese navegador o APK mediante almacenamiento local; no se sube al repositorio ni a un servidor. Si el dispositivo no permite guardarlo, funciona durante esa sesión y el juego lo indica. El APK incluye un selector de audio de Android sin pedir acceso general al almacenamiento.
 
-Para incluir una canción autorizada en una futura compilación, coloca el archivo en `web/assets/audio/dia-tras-dia.mp3` y configura `STORY.music.file` en `web/config.js` con `./assets/audio/dia-tras-dia.mp3`. Después ejecuta de nuevo `npm run android:sync` y compila. El archivo incluido en `web/` se publicaría también con la web y el repositorio: usa esta opción solo para audio que puedas redistribuir.
+Para incluir una canción autorizada en una futura compilación, coloca el archivo en `web/assets/audio/por-el-resto-de-mi-vida.mp3` y configura `STORY.music.file` en `web/config.js` con `./assets/audio/por-el-resto-de-mi-vida.mp3`. Después ejecuta de nuevo `npm run android:sync` y compila. El archivo incluido en `web/` se publicaría también con la web y el repositorio: usa esta opción solo para audio que puedas redistribuir.
 
 ## Poner tu mensaje final
 
@@ -147,6 +148,6 @@ Salida: `android/app/build/outputs/apk/debug/app-debug.apk`. `android:sync` copi
 
 ## Validación
 
-`npm test` comprueba los 100 idiomas únicos, saltos con ambos personajes, caídas, datos de guardado inválidos, apertura única de regalos, entrada/salida del túnel y un recorrido completo mediante movimiento y saltos. También verifica la secuencia de la intro, dificultad por mes, disparos, resistencia de los enemigos, bloqueo de CHISME y duración de 30 segundos del poder. No usa teletransporte en el recorrido completo. El APK se debe probar también en el celular de destino; una compilación correcta no sustituye esa prueba.
+`npm test` comprueba los 100 idiomas únicos, saltos con ambos personajes, caídas, datos de guardado inválidos, apertura única de regalos, entrada/salida del túnel y un recorrido completo mediante movimiento y saltos. También verifica que las patrullas no entren en huecos o trampas, el tiempo de aviso de los surtidores, la secuencia de la intro, dificultad por mes, disparos, resistencia de los enemigos, bloqueo de bolas de fuego y duración de 30 segundos del poder. No usa teletransporte en el recorrido completo. El APK se debe probar también en el celular de destino; una compilación correcta no sustituye esa prueba.
 
 Para una siguiente versión, actualiza `package.json` y `STORY.version` en `web/config.js`. El nombre de versión Android y su código se derivan de `package.json`.

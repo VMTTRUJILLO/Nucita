@@ -15,7 +15,7 @@ export const POWER_SECONDS = 30;
 export const INTRO_SECONDS = 19;
 export const sceneryForMonth = month => Math.min(2, Math.max(0, Math.floor(month / 4)));
 export const difficultyForMonth = month => ({
-  month, zone: sceneryForMonth(month), enemyCount: 1 + Math.floor(month / 3),
+  month, zone: sceneryForMonth(month), enemyCount: 2 + Math.floor(month / 2),
   shotSpeed: 140 + month * 11, shotInterval: 3.2 - month * .16,
   enemyHealth: month < 6 ? 1 : 2, gapWidth: 112 + month * 4,
   spikeCount: month === 0 ? 0 : 1 + Math.floor(month / 4),
@@ -41,15 +41,15 @@ export function createLevel() {
     for(let n=0;n<5;n++)hearts.push({id:`${chapter}-low-${n}`,x:base+285+n*160,y:FLOOR-35});
     hearts.push({id:`${chapter}-a`,x:base+450,y:319},{id:`${chapter}-b`,x:base+635,y:255},{id:`${chapter}-c`,x:base+880,y:315},{id:`${chapter}-gap`,x:gap.x+gap.w/2,y:345},{id:`${chapter}-end`,x:base+1500,y:407});
     // The first encounter leaves room to learn the new heart attack.
-    const positions=[1000,320,1460,750];
+    const positions=[1000,1430,340,770,1090,570,1630];
     for(let n=0;n<d.enemyCount;n++){
       const x=base+positions[n];
-      enemies.push({id:chapter*10+n,chapter,x,y:FLOOR-49,w:28,h:49,origin:x,range:chapter?18+chapter*2:12,phase:chapter+n,face:-1,hp:d.enemyHealth,shootTimer:2.2+n*.7,hitFlash:0,...{shotSpeed:d.shotSpeed,shotInterval:d.shotInterval}});
+      enemies.push({id:chapter*10+n,chapter,x,y:FLOOR-49,w:28,h:49,origin:x,range:n>=4?10:chapter?18+chapter*2:12,phase:chapter+n,face:-1,hp:d.enemyHealth,shootTimer:2.2+n*.7,hitFlash:0,...{shotSpeed:d.shotSpeed,shotInterval:d.shotInterval}});
     }
     if(d.spikeCount){
-      traps.push({id:`s${chapter}-0`,kind:'spikes',x:base+670,y:FLOOR-14,w:28+chapter*2,h:14,chapter});
-      if(d.spikeCount>=2)traps.push({id:`s${chapter}-1`,kind:'spikes',x:base+510,y:FLOOR-14,w:32+chapter,h:14,chapter});
-      if(d.spikeCount>=3)traps.push({id:`s${chapter}-2`,kind:'spikes',x:base+880,y:FLOOR-14,w:30+chapter,h:14,chapter});
+      traps.push({id:`s${chapter}-0`,kind:'spikes',x:base+670,y:FLOOR-26,w:28+chapter*2,h:26,chapter});
+      if(d.spikeCount>=2)traps.push({id:`s${chapter}-1`,kind:'spikes',x:base+510,y:FLOOR-26,w:32+chapter,h:26,chapter});
+      if(d.spikeCount>=3)traps.push({id:`s${chapter}-2`,kind:'spikes',x:base+880,y:FLOOR-26,w:30+chapter,h:26,chapter});
     }
     // Clearly telegraphed steam jets in the thermal springs; gusts on the mountain.
     if(chapter>=4)traps.push({id:`j${chapter}`,kind:chapter<8?'steam':'gust',x:base+1570,y:FLOOR-80,w:28,h:80,chapter,period:4.5-chapter*.12,active:false,warning:false});
@@ -125,14 +125,14 @@ export class Game {
     for(const c of this.level.checkpoints)if(c.index>this.checkpoint&&p.x>=c.x){this.checkpoint=c.index;this.onEvent({type:'checkpoint',index:c.index});}
     for(const partner of this.level.partners)if(!this.kissed.has(partner.id)&&Math.abs(p.x-partner.x)<48&&p.grounded&&p.y>FLOOR-65){this.startKiss(partner);return;}
     for(const trap of this.level.traps){
-      if(trap.kind!=='spikes'){const phase=(this.elapsed+trap.chapter*.37)%trap.period;trap.active=phase>trap.period*.63;trap.warning=!trap.active&&phase>trap.period*.47;}
+      if(trap.kind!=='spikes'){const phase=(this.elapsed+trap.chapter*.37)%trap.period;trap.active=phase>trap.period*.68;trap.warning=!trap.active&&phase>trap.period*.35;}
       if((trap.kind==='spikes'||trap.active)&&this.invincible===0&&overlap(p,trap)){this.respawn();return;}
     }
     for(const e of this.level.enemies){
       if(this.defeated.has(e.id))continue;e.x=e.origin+Math.sin(this.elapsed*(.8+e.chapter*.04)+e.phase)*e.range;e.face=p.x<e.x?-1:1;e.hitFlash=Math.max(0,e.hitFlash-dt);
       if(Math.abs(e.x-p.x)<620){e.shootTimer-=dt;if(e.shootTimer<=0){
         const vy=e.chapter>=5?Math.max(-70,Math.min(70,(p.y+25-(e.y+12))/Math.max(70,Math.abs(p.x-e.x))*e.shotSpeed)):0;
-        this.projectiles.push({kind:'gossip',x:e.x+(e.face>0?e.w:-60),y:e.y+10,w:60,h:14,vx:e.face*e.shotSpeed,vy,life:4});e.shootTimer=e.shotInterval;this.onEvent({type:'gossip'});
+        this.projectiles.push({kind:'fireball',x:e.x+(e.face>0?e.w:-22),y:e.y+6,w:22,h:22,vx:e.face*e.shotSpeed,vy,life:4});e.shootTimer=e.shotInterval;this.onEvent({type:'fireball'});
       }}
       if(overlap(p,e)){if(this.lovePower>0)this.defeat(e);else if(this.invincible===0){this.respawn();return;}}
     }

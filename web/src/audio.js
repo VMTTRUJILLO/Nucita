@@ -6,7 +6,7 @@ export class AudioEngine {
   get paused(){return this._paused;}
   set paused(value){this._paused=!!value;this.syncTrack();}
   syncTrack(){if(!this.track)return;this.track.volume=this.volume*.65;if(this.enabled&&!this.paused&&this.started)this.track.play().catch(()=>{});else this.track.pause();}
-  async setTrack(source,name='Día tras día · Andrés Cepeda'){
+  async setTrack(source,name='Por el Resto de Mi Vida · Andrés Cepeda'){
     const objectUrl=source instanceof Blob, url=objectUrl?URL.createObjectURL(source):source;
     const candidate=new Audio(url);candidate.preload='metadata';candidate.loop=true;
     try{await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('audio-timeout')),10000);candidate.onloadedmetadata=()=>{clearTimeout(timer);resolve();};candidate.onerror=()=>{clearTimeout(timer);reject(Error('audio-format'));};});}
