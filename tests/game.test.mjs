@@ -26,7 +26,7 @@ test('cada regalo se abre una sola vez y la meta emite una sola celebración',()
   const events=[],g=new Game(e=>events.push(e));g.hitGift({id:0});g.hitGift({id:0});assert.equal(events.filter(e=>e.type==='gift').length,1);g.player.x=g.level.goal.x+40;for(let i=0;i<30;i++)g.update(1/60);assert.equal(events.filter(e=>e.type==='finish').length,1);
 });
 test('nivel: doce meses, doce saltos de agua y 120 corazones',()=>{
-  const level=createLevel();assert.equal(level.checkpoints.length,12);assert.equal(level.gaps.length,12);assert.equal(level.hearts.length,120);assert.ok(level.gaps.every(g=>g.w<=144));assert.equal(new Set(level.hearts.map(h=>h.id)).size,120);
+  const level=createLevel();assert.equal(level.checkpoints.length,12);assert.equal(level.gaps.length,12);assert.equal(level.hearts.length,120);assert.ok(level.gaps.every(g=>g.w<=156));assert.equal(new Set(level.hearts.map(h=>h.id)).size,120);
 });
 test('recorrido completo mediante movimiento y saltos, sin teletransporte',()=>{
   for(const character of ['her','him']){
@@ -36,9 +36,65 @@ test('recorrido completo mediante movimiento y saltos, sin teletransporte',()=>{
       const platform=g.level.platforms.find(b=>b.x>=front-1&&b.x-front<67&&b.y<p.y+p.h-5&&b.y>p.y-90);
       const gift=g.level.gifts.find(b=>b.x>=front-1&&b.x-front<60&&b.y<p.y+p.h-5&&b.y>p.y-90);
       const gap=g.level.gaps.find(b=>b.x>=front&&b.x-front<33);
+      const hazard=g.level.traps.find(b=>(b.kind==='spikes'||b.active||b.warning)&&b.x>=front&&b.x-front<(b.kind==='spikes'?120:75)&&p.y+p.h>b.y);
       const enemy=g.level.enemies.find(e=>!g.defeated.has(e.id)&&e.x>=front-5&&e.x-front<95&&p.y+p.h>e.y);
-      g.update(1/60,{right:true,jumpPressed:p.grounded&&!!(platform||gift||gap||enemy)});
+      g.update(1/60,{right:true,fire:true,jumpPressed:p.grounded&&!!(platform||gift||gap||hazard||enemy)});
     }
     assert.equal(g.finished,true,`bloqueo en x=${g.player.x}, checkpoint=${g.checkpoint}, caídas=${deaths}`);assert.equal(g.checkpoint,11);assert.ok(g.collected.size>35);
   }
+});
+
+test('los doce meses aumentan la presión y se reparten en tres paisajes',async()=>{
+  const {difficultyForMonth,sceneryForMonth}=await import('../web/src/game.js');
+  assert.deepEqual(Array.from({length:12},(_,i)=>sceneryForMonth(i)),[0,0,0,0,1,1,1,1,2,2,2,2]);
+  for(let i=1;i<12;i++){
+    const before=difficultyForMonth(i-1),after=difficultyForMonth(i);
+    assert.ok(after.shotSpeed>before.shotSpeed&&after.shotInterval<before.shotInterval);
+    assert.ok(after.enemyCount>=before.enemyCount&&after.gapWidth>before.gapWidth);
+  }
+});
+test('la intro ordena encuentro, baile, beso y recuerdo antes de jugar',async()=>{
+  const {introStage,INTRO_SECONDS}=await import('../web/src/game.js');
+  assert.deepEqual([0,4,11.5,15,INTRO_SECONDS].map(introStage),['meeting','dance','kiss','remember','done']);
+});
+test('los corazones derrotan al chismoso; los últimos meses requieren dos impactos',()=>{
+  for(const chapter of [0,6]){
+    const g=new Game();g.player.x=chapter*1680+870;
+    const enemy=g.level.enemies.find(e=>e.chapter===chapter);
+    g.update(1/60,{firePressed:true});
+    for(let i=0;i<25;i++)g.update(1/60);
+    assert.equal(g.defeated.has(enemy.id),chapter===0);
+    if(chapter===6){assert.equal(enemy.hp,1);g.update(1/60,{firePressed:true});for(let i=0;i<25;i++)g.update(1/60);assert.ok(g.defeated.has(enemy.id));}
+  }
+});
+test('las palabras CHISME dañan sin poder y el aura las bloquea',()=>{
+  for(const protectedByKiss of [false,true]){
+    const events=[],g=new Game(e=>events.push(e));g.player.x=870;g.level.enemies[0].shootTimer=0;
+    if(protectedByKiss)g.lovePower=30;
+    g.update(1/60);assert.ok(g.projectiles.some(b=>b.kind==='gossip'&&b.vx<0));
+    for(let i=0;i<70;i++)g.update(1/60);
+    assert.equal(events.some(e=>e.type==='respawn'),!protectedByKiss);
+    if(protectedByKiss)assert.ok(events.some(e=>e.type==='block'));
+  }
+});
+test('besar activa exactamente 30 s, permite derrotar por contacto y no se repite',()=>{
+  for(const character of ['her','him']){
+    const events=[],g=new Game(e=>events.push(e));g.reset(character);
+    const partner=g.level.partners[0];g.player.x=partner.x-35;g.update(1/60);
+    assert.ok(g.kiss);assert.equal(g.lovePower,0);
+    const savedDuringKiss=g.snapshot(),restored=new Game();assert.ok(restored.restore(savedDuringKiss));assert.equal(restored.lovePower,30);
+    while(g.kiss)g.update(1/60);
+    assert.equal(g.lovePower,30);assert.equal(events.filter(e=>e.type==='power-start').length,1);
+    const enemy=g.level.enemies[0];g.player.x=enemy.x;g.update(1/60);assert.ok(g.defeated.has(enemy.id));
+    g.player.x=partner.x-35;g.update(1/60);assert.equal(g.kiss,null);
+    g.player.x=160;g.level.enemies=[];g.level.traps=[];
+    for(let i=0;i<1800;i++)g.update(1/60);
+    assert.equal(g.lovePower,0);assert.equal(events.filter(e=>e.type==='power-end').length,1);
+  }
+});
+test('el túnel conserva el tiempo del poder y no dispara corazones',()=>{
+  const g=new Game();g.lovePower=19;g.enterSecret();
+  for(let i=0;i<300;i++)g.update(1/60,{fire:true});
+  assert.equal(g.lovePower,19);assert.equal(g.projectiles.length,0);g.exitSecret();g.update(1/60);
+  assert.ok(g.lovePower<19);
 });
