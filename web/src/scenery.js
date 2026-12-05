@@ -417,3 +417,69 @@ export function drawFestival(c, { w, time = 0 }) {
   }
   c.restore();
 }
+
+/** The proposal terrace: painted roof, bulbs, woven chairs and the sunflower table. */
+export function drawProposalTerrace(c,{w,time=0}) {
+  c.save();c.imageSmoothingEnabled=false;
+  gradient(c,w,[[0,'#91becb'],[.45,'#d9e2d7'],[.8,'#f6dfbb'],[1,'#bda78c']]);
+  for(let i=0;i<7;i++)cloud(c,i*w/5-70,140+(i%3)*37,1.6,'#fff4dfb0');
+  ridge(c,w,0,303,84,'#8caba7',7);ridge(c,w,0,332,77,'#6a9290',13);
+  for(let x=20;x<w;x+=130)tree(c,x,374,90+rand(x)*45,['#6f7950','#91a05b','#607c49','#87a154','#a3b566'],x);
+  fieldHouse(c,w*.2,368,.8);px(c,w*.24,322,93,42,'#c76363');px(c,w*.235,318,102,7,'#a44f56');
+  // A roof slopes away to the valley, with repeating white corrugations.
+  c.fillStyle='#c4c4a4';c.beginPath();c.moveTo(0,0);c.lineTo(w,0);c.lineTo(w,110);c.lineTo(0,205);c.fill();
+  for(let i=-2;i<w/26+4;i++){
+    c.strokeStyle=i%2?'#eeecd1':'#b6b89d';c.lineWidth=4;
+    c.beginPath();c.moveTo(i*26,0);c.lineTo(i*26-98,206-(i*26/w)*96);c.stroke();
+  }
+  c.strokeStyle='#f6f0d4';c.lineWidth=13;c.beginPath();c.moveTo(0,204);c.lineTo(w,109);c.stroke();
+  for(const x of [w*.19,w*.83]){px(c,x,141-(x/w)*67,10,282,'#f3ebd0');px(c,x+8,140-(x/w)*67,4,285,'#c3bfa3');}
+  for(const [x,top,drop] of [[w*.36,17,70],[w*.68,4,112],[w*.13,100,61]]){
+    px(c,x,top,3,drop,'#514a45');px(c,x-4,top+drop,11,8,'#625746');
+    glow(c,x+1,top+drop+18,38,'#ffe1a0');disk(c,x+1,top+drop+17,8,12,'#e4b767');
+    px(c,x,top+drop+11,3,12,'#fff3ba');
+  }
+  px(c,0,400,w,140,'#b4a68e');
+  for(let x=-200;x<w+200;x+=90){c.strokeStyle='#dbcfb5';c.lineWidth=2;c.beginPath();c.moveTo(x,540);c.lineTo(w/2+(x-w/2)*.4,400);c.stroke();}
+  px(c,0,431,w,2,'#cec2ac');px(c,0,482,w,2,'#cec2ac');
+  // White balcony rail against the mountains.
+  px(c,0,353,w,8,'#f9efd4');px(c,0,397,w,10,'#ebe2c4');
+  for(let x=5;x<w;x+=19){px(c,x,361,5,36,'#ebe8cd');px(c,x+4,361,2,36,'#acb19a');}
+  for(const x of [w*.12,w*.27]){
+    px(c,x-25,364,49,54,'#307c79');px(c,x-21,368,41,45,'#9dbfaf');
+    for(let y=371;y<413;y+=6)px(c,x-22,y,44,2,'#398f89');
+    for(let k=-18;k<22;k+=9)px(c,x+k,369,2,43,'#3d9e92');
+    px(c,x-27,416,54,8,'#368e87');px(c,x-24,424,3,38,'#466a67');px(c,x+22,424,3,38,'#466a67');
+  }
+  // The photographed table is kept in the foreground, below their faces.
+  const left=w*.12,right=w*.9,tableY=448;
+  px(c,left,tableY,right-left,69,'#786c62');px(c,left-8,tableY-6,right-left+16,15,'#eee1ca');
+  px(c,left+17,tableY+9,8,83,'#5c5750');px(c,right-28,tableY+9,8,83,'#5c5750');
+  const drink=(x,y,color)=>{px(c,x-13,y-42,27,43,'#eee6cd');px(c,x-11,y-35,23,34,color);px(c,x-9,y-37,19,4,'#f7dba7');px(c,x+1,y-64,4,45,'#d9c5b3');px(c,x+2,y-64,3,7,'#c88387');};
+  drink(w*.34,tableY-5,'#db923b');drink(w*.65,tableY-5,'#d76077');
+  px(c,w*.46,tableY-27,25,22,'#e2c899');px(c,w*.47,tableY-31,18,8,'#f4e4bf');
+  // Paint pots, brushes and two small canvases, as in the reference.
+  for(let i=0;i<6;i++){const x=w*.36+i*19;px(c,x,tableY+17,12,13,['#db665c','#e7c86b','#f3e6d0','#443e49','#6391bc','#fbefd8'][i]);px(c,x-1,tableY+15,14,4,'#e0d6c5');}
+  for(const [x,color] of [[w*.3,'#c75b72'],[w*.58,'#e6c954']]){
+    px(c,x,tableY+38,87,51,'#f9ecd7');px(c,x+3,tableY+41,81,44,'#e5dbc6');
+    disk(c,x+47,tableY+62,14,12,'#473e47',2);disk(c,x+33,tableY+53,10,10,color,2);disk(c,x+60,tableY+52,10,10,color,2);
+    px(c,x+43,tableY+62,5,5,'#fff1d5');px(c,x+54,tableY+62,5,5,'#fff1d5');
+  }
+  px(c,w*.54,tableY+34,55,3,'#a77b50');px(c,w*.54+50,tableY+34,8,3,'#c7697e');
+  // The small yellow crochet doll.
+  const dx=w*.19;px(c,dx-13,tableY+13,26,24,'#674c48');disk(c,dx,tableY+21,12,13,'#cfaa7d',2);
+  px(c,dx-7,tableY+19,3,4,'#493a3c');px(c,dx+5,tableY+19,3,4,'#493a3c');px(c,dx-13,tableY+35,27,24,'#e4be55');px(c,dx-10,tableY+59,8,17,'#6c5145');px(c,dx+4,tableY+59,8,17,'#6c5145');
+  for(let i=0;i<12;i++)px(c,dx-10+(i%4)*6,tableY+38+Math.floor(i/4)*6,2,2,'#f7d977');
+  // Kraft wrapping and large sunflowers on the right of the table.
+  const fx=w*.81;px(c,fx-23,tableY-10,47,25,'#dac5ac');
+  for(let row=0;row<15;row++)px(c,fx-49+row*2,tableY-82+row*5,99-row*4,6,row%2?'#cfb29d':'#d7bda6');
+  for(let i=0;i<7;i++){
+    const x=fx-31+(i%3)*29,y=tableY-90+Math.floor(i/3)*22;
+    px(c,x,y,3,43,'#536f56');
+    for(let k=0;k<8;k++){const a=k*Math.PI/4;disk(c,x+Math.cos(a)*11,y+Math.sin(a)*11,6,6,'#f2ca4b',2);}
+    disk(c,x,y,8,8,'#614c42',2);px(c,x-3,y-3,3,3,'#91724a');
+  }
+  px(c,fx-7,tableY-126,84,36,'#f9dccf');px(c,fx-4,tableY-123,78,30,'#eab9c4');
+  c.textAlign='center';c.fillStyle='#674453';c.font='bold 9px monospace';c.fillText('¿Puedo ser',fx+35,tableY-111);c.fillText('tu novio?',fx+35,tableY-99);
+  c.restore();
+}

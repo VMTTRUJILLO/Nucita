@@ -23,7 +23,7 @@ test('guardado validado, datos corruptos no rompen la partida',()=>{
   assert.equal(g.restore({v:1,checkpoint:7,character:'him',collected:['0-a','fake'],opened:[5,999],elapsed:-8}),true);assert.equal(g.character,'him');assert.deepEqual([...g.collected],['0-a']);assert.deepEqual([...g.opened],[5]);assert.equal(g.elapsed,0);assert.equal(g.player.x,g.level.checkpoints[7].x);
 });
 test('cada regalo se abre una sola vez y la meta emite una sola celebración',()=>{
-  const events=[],g=new Game(e=>events.push(e));g.hitGift({id:0});g.hitGift({id:0});assert.equal(events.filter(e=>e.type==='gift').length,1);g.player.x=g.level.goal.x+40;for(let i=0;i<30;i++)g.update(1/60);assert.equal(events.filter(e=>e.type==='finish').length,1);
+  const events=[],g=new Game(e=>events.push(e));g.hitGift({id:0});g.hitGift({id:0});assert.equal(events.filter(e=>e.type==='gift').length,1);g.player.x=g.level.goal.x+40;for(let i=0;i<360;i++)g.update(1/60);assert.equal(events.filter(e=>e.type==='goal-start').length,1);assert.equal(events.filter(e=>e.type==='finish').length,1);
 });
 test('nivel: doce meses, 54 enemigos, doce huecos y 120 corazones',()=>{
   const level=createLevel();assert.equal(level.enemies.length,54);assert.equal(new Set(level.enemies.map(e=>e.id)).size,54);assert.equal(level.checkpoints.length,12);assert.equal(level.gaps.length,12);assert.equal(level.hearts.length,120);assert.ok(level.gaps.every(g=>g.w<=156));assert.equal(new Set(level.hearts.map(h=>h.id)).size,120);
@@ -55,7 +55,7 @@ test('los doce meses aumentan la presión y se reparten en tres paisajes',async(
 });
 test('la intro ordena encuentro, baile, beso y recuerdo antes de jugar',async()=>{
   const {introStage,INTRO_SECONDS}=await import('../web/src/game.js');
-  assert.deepEqual([0,4,11.5,15,INTRO_SECONDS].map(introStage),['meeting','dance','kiss','remember','done']);
+  assert.deepEqual([0,4,10,15,23,30,40,51,INTRO_SECONDS].map(introStage),['meeting','dance','twirl','laugh','kiss','months','proposal','remember','done']);
 });
 test('los corazones derrotan al chismoso; los últimos meses requieren dos impactos',()=>{
   for(const chapter of [0,6]){

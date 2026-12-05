@@ -21,3 +21,30 @@ Object.assign(EN, {
 
 Object.assign(ES_EXTRA, {musicIncluded:'Incluida · repetición automática',musicLoading:'Preparando nuestra canción…',musicUnavailable:'No se pudo cargar la canción. Vuelve a abrir el juego.'});
 Object.assign(EN, {musicIncluded:'Included · automatic repeat',musicLoading:'Getting our song ready…',musicUnavailable:'The song could not load. Please reopen the game.',officialMusicNote:'Our official soundtrack, included in the game. It starts with your first tap and repeats when it ends.'});
+
+Object.assign(ES_EXTRA, {
+  intro_twirl:'Te tomé de la mano para darte una vuelta…',
+  intro_laugh:'Aunque aquella noche, durante el baile, tuvimos tropiezos, todo fue mágico y divertido. Supe que conectamos al instante.',
+  intro_months:'Y meses después de conocernos, compartir, aprender juntos, experimentar y marcar una huellita en el corazón del otro…',
+  intro_proposal:'Al fin, ese 9 de diciembre te pedí que fueras mi novia.',
+  intro_remember:'Y así es como comienza todo… ¿lo recuerdas? ♡',
+  proposalLocation:'9 DE DICIEMBRE DE 2025 · NUESTRO COMIENZO',
+  month:'Mes',doorPrompt:'Una puerta para encontrar otro camino',shortcutTaken:'Un atajo, y seguimos de la mano. ♡',goalToast:'Un año contigo. Esta es nuestra meta… y nuestro comienzo. ♡',
+  photoPending:'Aquí irá nuestra foto de este mes.',captionPending:'Este espacio espera el mensaje bonito de nuestro mes. ♡',photoUnavailable:'La foto no se pudo cargar. Nuestro recuerdo sigue aquí.',
+  lockedPhoto:'Un recuerdo por descubrir',memoryLocked:'Llega a la bandera de este mes para abrir su recuerdo.',letterLocked:'Nuestra carta te espera al llegar a la meta.',memoryOf:'Nuestro recuerdo de',memoriesSaved:'recuerdos guardados',letter:'Carta',finalLetter:'Nuestra carta final',letterForYou:'Para ti, con todo mi amor.',ourFirstYear:'Nuestro primer año juntos. ♡',
+  welcomeCombat:'Salta sobre los chismosos o dispara ♥. Las banderas guardan nuestros recuerdos.'
+});
+Object.assign(EN, {
+  intro_twirl:'I took your hand to give you a little twirl…',
+  intro_laugh:'Even though we stumbled that night while dancing, it was all magical and fun. I knew we connected instantly.',
+  intro_months:'Months after meeting, sharing, learning together, trying new things and leaving a little mark on each other’s hearts…',
+  intro_proposal:'Finally, that December 9, I asked you to be my girlfriend.',
+  intro_remember:'And that is where our story begins… remember? ♡',proposalLocation:'DECEMBER 9, 2025 · OUR BEGINNING',
+  nextScene:'Next scene',leftShort:'LEFT',rightShort:'RIGHT',ourDiary:'Our diary',openDiary:'Open our diary',aMemory:'A MOMENT TO KEEP',inDiary:'This moment now has its own page in our diary.',keepAdventure:'Continue our adventure',twelveMoments:'TWELVE MONTHS, OUR STORY',previousPage:'Previous page',nextPage:'Next page',
+  month:'Month',doorPrompt:'A door to another path',shortcutTaken:'A shortcut, still hand in hand. ♡',goalToast:'One year with you. Our finish line… and our beginning. ♡',
+  photoPending:'Our photo from this month will go here.',captionPending:'This space is waiting for our month’s lovely message. ♡',photoUnavailable:'The photo could not load. Our memory is still here.',
+  lockedPhoto:'A memory to discover',memoryLocked:'Reach this month’s flag to unlock its memory.',letterLocked:'Our letter awaits you at the finish line.',memoryOf:'Our memory from',memoriesSaved:'memories saved',letter:'Letter',finalLetter:'Our final letter',letterForYou:'For you, with all my love.',ourFirstYear:'Our first year together. ♡',
+  welcomeCombat:'Stomp on the gossips or shoot ♥. The flags save our memories.',
+  help2:'Collect hearts, hit surprise blocks and break bricks from below. Stomp on gossips to bounce or shoot hearts. Every flag saves a photo in our diary and your progress.',
+  help3:'Find the “I love you” tunnel for 100 languages. “Shortcut” doors cross that month’s gap: press E or Enter beside a door. Heart springs launch you higher.'
+});

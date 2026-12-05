@@ -2,6 +2,8 @@ import { STORY } from '../config.js';
 import { Game, CHAPTERS, CHAPTERS_EN, GIFT_TEXTS, GIFT_TEXTS_EN, WORLD_WIDTH, POWER_SECONDS, INTRO_SECONDS, introStage, sceneryForMonth } from './game.js';
 import { Renderer, drawPortrait } from './render.js';
 import { AudioEngine } from './audio.js';
+import { Controls } from './controls.js';
+import { memoryContent, validMemories } from './memories.js';
 import { EN, ES_EXTRA } from './i18n.js';
 const $=id=>document.getElementById(id);
 const storage={read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}},write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}};
@@ -14,16 +16,21 @@ let phrases=[];try{const response=await fetch(new URL('../assets/love-phrases.js
 let screen='home',selected='her',toastTimer=null,autoTimer=null,lastSave=0,accumulator=0,introElapsed=0,lastIntroStage='';
 const loveSave=storage.read(LOVE_KEY,{}),seen=new Set((Array.isArray(loveSave?.seen)?loveSave.seen:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<100));
 let loveIndex=Number.isInteger(loveSave?.index)?Math.max(0,Math.min(99,loveSave.index)):0;
-const canvas=$('world'),renderer=new Renderer(canvas),sound=new AudioEngine();sound.setTrack(new URL(STORY.music.file,new URL('../',import.meta.url)).href,`${STORY.music.title} · ${STORY.music.artist}`);sound.enabled=settings.audio;sound.setVolume(settings.volume/100);sound.onTrackState=updateMusicStatus;
-const input={left:false,right:false,fire:false,firePressed:false,jumpPressed:false,jumpReleased:false,interactPressed:false};
-const heldKeys=new Set(),touchActions=new Map();
+const canvas=$('world'),renderer=new Renderer(canvas),sound=new AudioEngine();sound.setTrack(new URL(STORY.music.file,new URL('../',import.meta.url)).href+'?v='+encodeURIComponent(STORY.version),`${STORY.music.title} · ${STORY.music.artist}`);sound.enabled=settings.audio;sound.setVolume(settings.volume/100);sound.onTrackState=updateMusicStatus;
+const controls=new Controls(),input=controls.state;
+const albumSaved=storage.read('nucita-diary-v1',{});
+const album={unlocked:new Set(validMemories(albumSaved?.unlocked)),complete:albumSaved?.complete===true};
+let diaryPage=0,memoryIndex=0;const memoryQueue=[];
 const dialogs=[...document.querySelectorAll('dialog')];
 const game=new Game(event=>{
   sound.effect(event.type);
   if(event.x!==undefined)renderer.burst(event.x,event.y);
-  if(event.type==='checkpoint'){toast(`${t('checkpoint')} · ${event.index+1}/12 ♡`);saveProgress();}
+  if(event.type==='checkpoint'){album.unlocked.add(event.index);saveAlbum();saveProgress();memoryQueue.push(event.index);showNextMemory();}
   if(event.type==='gift'){toast((settings.language==='en'?GIFT_TEXTS_EN:GIFT_TEXTS)[event.index]);saveProgress();}
   if(event.type==='respawn')toast(t('respawn'));
+  if(event.type==='door-enter'||event.type==='goal-start')clearInput();
+  if(event.type==='door-exit'){renderer.camera=Math.max(0,game.player.x-renderer.w*.36);toast(t('shortcutTaken'));}
+  if(event.type==='goal-start')toast(t('goalToast'));
   if(event.type==='kiss-start'){clearInput();toast(t('kissToast'));}
   if(event.type==='power-start'){toast(t('powerToast'));saveProgress();}
   if(event.type==='power-end')toast(t('powerEnd'));
@@ -32,7 +39,7 @@ const game=new Game(event=>{
   if(event.type==='secret-exit'){stopAuto();setScreen('playing');saveProgress();}
   if(event.type==='love-next')showLove(loveIndex+1);
   if(event.type==='love-page')showLove(event.index);
-  if(event.type==='finish'){stopAuto();saveProgress();showEnding();}
+  if(event.type==='finish'){stopAuto();album.complete=true;for(let i=0;i<12;i++)album.unlocked.add(i);saveAlbum();saveProgress();showEnding();}
 });
 function active(){return screen==='playing'||screen==='secret';}
 function inSession(){return active()||screen==='intro';}
@@ -40,17 +47,17 @@ function paused(){return dialogs.some(d=>d.open)||document.hidden;}
 function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,4400);}
 function saveProgress(){if(!storage.write(SAVE_KEY,game.snapshot()))toast(t('savedUnavailable'));}
 function saveSettings(){storage.write(SETTINGS_KEY,settings);}
-function clearInput(){heldKeys.clear();touchActions.clear();Object.assign(input,{left:false,right:false,fire:false,firePressed:false,jumpPressed:false,jumpReleased:false,interactPressed:false});}
+function clearInput(){controls.clear();document.querySelectorAll('[data-touch]').forEach(b=>b.classList.remove('pressed'));}
 function setScreen(next){
   screen=next;$('app').dataset.screen=next;clearInput();
   for(const id of ['home','characters','ending','intro'])$(id).hidden=id!==next;
   $('hud').hidden=!active();$('pause-open').hidden=!inSession();$('desktop-help').hidden=!active();$('touch-controls').hidden=!active();$('love-panel').hidden=next!=='secret';$('interaction').hidden=true;
   if(next==='home'){$('continue').hidden=!validSave();$('toast').hidden=true;}
   if(next==='characters'){drawPortraits();document.querySelector(`[data-character=${selected}]`).focus();}
-  if(inSession())canvas.focus({preventScroll:true});
+  renderer.resize();if(inSession())canvas.focus({preventScroll:true});
 }
-function validSave(){const s=storage.read(SAVE_KEY,null);return [1,2].includes(s?.v)&&Number.isInteger(s.checkpoint)&&s.checkpoint>=0&&s.checkpoint<=11&&!s.finished;}
-function openDialog(dialog){clearInput();stopAuto();dialog.showModal();}
+function validSave(){const s=storage.read(SAVE_KEY,null);return [1,2,3].includes(s?.v)&&Number.isInteger(s.checkpoint)&&s.checkpoint>=0&&s.checkpoint<=11&&!s.finished;}
+function openDialog(dialog){clearInput();stopAuto();if(!dialog.open)dialog.showModal();}
 for(const d of dialogs){d.addEventListener('close',()=>{clearInput();sound.paused=document.hidden;if(inSession()&&!paused())canvas.focus({preventScroll:true});});}
 function pauseGame(){if(inSession()&&!paused()){if(active())saveProgress();openDialog($('pause-dialog'));}}
 function drawPortraits(){document.querySelectorAll('[data-portrait]').forEach(c=>drawPortrait(c,c.dataset.portrait));drawPortrait($('love-portrait'),'him');}
@@ -62,16 +69,17 @@ function translate(){
   $('settings-open').setAttribute('aria-label',t('settings'));$('pause-open').setAttribute('aria-label',t('pauseLabel'));
   document.querySelectorAll('.close-button').forEach(b=>b.setAttribute('aria-label',t('close')));
   for(const a of ['left','right','jump','interact','fire'])document.querySelector(`[data-touch=${a}]`).setAttribute('aria-label',t(a==='jump'?'jumpLabel':a==='interact'?'interactLabel':a==='fire'?'fireLabel':a));
-  canvas.setAttribute('aria-label',t('worldLabel'));updateMusicStatus();lastIntroStage='';updateAudio();updateHud();renderLove();if(screen==='ending')renderLetter();renderPhraseList();
+  canvas.setAttribute('aria-label',t('worldLabel'));updateMusicStatus();lastIntroStage='';updateAudio();updateHud();renderLove();if(screen==='ending')renderLetter();if($('memory-dialog').open)renderMemory();if($('diary-dialog').open)renderDiary();renderPhraseList();
 }
 $('play').onclick=()=>{sound.unlock();setScreen('characters');};
 $('character-back').onclick=()=>setScreen('home');
 document.querySelectorAll('[data-character]').forEach(button=>button.onclick=()=>{selected=button.dataset.character;document.querySelectorAll('[data-character]').forEach(b=>{b.classList.toggle('selected',b===button);b.setAttribute('aria-pressed',b===button?'true':'false');});sound.effect('heart');});
-$('start').onclick=()=>{sound.unlock();game.reset(selected);renderer.camera=0;stopAuto();introElapsed=0;lastIntroStage='';setScreen('intro');updateIntro();};
+$('start').onclick=()=>{sound.unlock();game.reset(selected);memoryQueue.length=0;renderer.camera=0;renderer.particles=[];stopAuto();introElapsed=0;lastIntroStage='';setScreen('intro');updateIntro();};
 function beginAdventure(){if(screen!=='intro')return;setScreen('playing');lastSave=0;saveProgress();toast(t('welcomeCombat'));}
-function updateIntro(){const stage=introStage(introElapsed);if(stage!==lastIntroStage){$('intro-subtitle').textContent=t('intro_'+stage);lastIntroStage=stage;}$('intro-progress-fill').style.width=`${Math.min(100,introElapsed/INTRO_SECONDS*100)}%`;}
+function updateIntro(){const stage=introStage(introElapsed);if(stage!==lastIntroStage){$('intro-subtitle').textContent=t('intro_'+stage);$('intro-location-label').textContent=t(['months','proposal','remember','done'].includes(stage)?'proposalLocation':'introLocation');lastIntroStage=stage;}$('intro-progress-fill').style.width=`${Math.min(100,introElapsed/INTRO_SECONDS*100)}%`;}
 $('intro-skip').onclick=beginAdventure;
-$('continue').onclick=()=>{sound.unlock();if(game.restore(storage.read(SAVE_KEY,null))){selected=game.character;setScreen('playing');renderer.camera=game.player.x-renderer.w*.36;}else{setScreen('characters');}};
+$('intro-next').onclick=()=>{introElapsed=[4,9,13,22,27,37,49,58].find(time=>time>introElapsed+.1)??INTRO_SECONDS;updateIntro();if(introElapsed>=INTRO_SECONDS)beginAdventure();};
+$('continue').onclick=()=>{sound.unlock();if(game.restore(storage.read(SAVE_KEY,null))){selected=game.character;for(const i of game.memories)album.unlocked.add(i);saveAlbum();setScreen('playing');renderer.camera=game.player.x-renderer.w*.36;}else{setScreen('characters');}};
 $('help-open').onclick=()=>openDialog($('help-dialog'));
 $('settings-open').onclick=()=>{sound.unlock();openDialog($('settings-dialog'));};
 $('pause-open').onclick=pauseGame;
@@ -92,8 +100,8 @@ function updateHud(){
   $('heart-count').textContent=game.collected.size;$('heart-total').textContent=`/ ${game.level.hearts.length}`;
   $('chapter-name').textContent=(settings.language==='en'?CHAPTERS_EN:CHAPTERS)[game.checkpoint];$('month-count').textContent=`${game.checkpoint+1} / 12`;
   $('progress-fill').style.width=`${Math.min(100,game.player.x/WORLD_WIDTH*100)}%`;
-  const near=active()&&game.near&&!paused();$('interaction').hidden=!near;
-  if(near){$('interaction-text').textContent=t(game.near==='exit'?'exitPrompt':'tunnelPrompt');$('interact-button').textContent=t(game.near==='exit'?'exitTunnel':'enter');}
+  const near=active()&&game.near&&!paused();$('app').dataset.near=near?game.near:'';$('interaction').hidden=!near;
+  if(near){$('interaction-text').textContent=t(game.near==='exit'?'exitPrompt':game.near==='door'?'doorPrompt':'tunnelPrompt');$('interact-button').textContent=t(game.near==='exit'?'exitTunnel':'enter');}
 }
 $('interact-button').onclick=()=>{input.interactPressed=true;sound.unlock();};
 function renderLove(){
@@ -116,26 +124,68 @@ $('phrase-search').oninput=renderPhraseList;
 function renderLetter(){const message=STORY.finalMessage[settings.language]||STORY.finalMessage.es;$('final-letter').textContent=message.trim()||t('placeholder');$('final-letter').classList.toggle('placeholder-letter',!message.trim());$('letter-signature').textContent=`${settings.language==='en'?'With love':'Con amor'}, ${STORY.hisName} ♡`;$('ending-hearts').textContent=`${game.collected.size} / ${game.level.hearts.length} ${t('endStats')}`;$('ending-languages').textContent=seen.size;}
 function showEnding(){setScreen('ending');renderLetter();$('ending').scrollTop=0;}
 $('replay').onclick=()=>setScreen('characters');$('ending-home').onclick=()=>setScreen('home');
-function syncMovement(){input.left=heldKeys.has('ArrowLeft')||heldKeys.has('KeyA')||[...touchActions.values()].includes('left');input.right=heldKeys.has('ArrowRight')||heldKeys.has('KeyD')||[...touchActions.values()].includes('right');input.fire=heldKeys.has('KeyF')||heldKeys.has('KeyJ')||[...touchActions.values()].includes('fire');}
-const jumpKeys=new Set(['Space','KeyW','ArrowUp']),interactKeys=new Set(['KeyE','ArrowDown','KeyS']);
+function saveAlbum(){storage.write('nucita-diary-v1',{unlocked:[...album.unlocked],complete:album.complete});}
+function photoView(container,entry,locked=false){
+  container.replaceChildren();container.classList.toggle('is-pending',!entry.photo||locked);
+  const placeholder=()=>{const icon=document.createElement('span'),label=document.createElement('p');icon.className='photo-placeholder-icon';icon.textContent=locked?'♡':'▧';icon.setAttribute('aria-hidden','true');label.textContent=t(locked?'lockedPhoto':'photoPending');container.replaceChildren(icon,label);};
+  if(!entry.photo||locked){placeholder();return;}
+  const image=document.createElement('img');image.alt=entry.alt||`${t('memoryOf')} ${entry.date}`;image.decoding='async';image.onload=()=>container.classList.remove('is-pending');image.onerror=()=>{placeholder();container.classList.add('is-pending');container.querySelector('p').textContent=t('photoUnavailable');};image.src=new URL(entry.photo,new URL('../',import.meta.url)).href;container.append(image);
+}
+function showNextMemory(){if($('memory-dialog').open||!memoryQueue.length)return;memoryIndex=memoryQueue.shift();renderMemory();openDialog($('memory-dialog'));}
+function renderMemory(){const entry=memoryContent(STORY,memoryIndex,settings.language);$('memory-title').textContent=(settings.language==='en'?CHAPTERS_EN:CHAPTERS)[memoryIndex];$('memory-number').textContent=`${t('month')} ${String(memoryIndex+1).padStart(2,'0')} / 12`;$('memory-date').textContent=entry.date;$('memory-caption').textContent=entry.caption||t('captionPending');$('memory-caption').classList.toggle('pending-caption',!entry.caption);photoView($('memory-photo'),entry);}
+$('memory-continue').onclick=()=>$('memory-dialog').close();
+$('memory-dialog').addEventListener('close',()=>{if(memoryQueue.length)showNextMemory();});
+function openDiary(index){diaryPage=Number.isInteger(index)?index:Math.min(11,Math.max(0,...album.unlocked));renderDiary();openDialog($('diary-dialog'));}
+for(const id of ['home-diary','pause-diary','ending-diary'])$(id).onclick=()=>openDiary();
+$('memory-diary').onclick=()=>openDiary(memoryIndex);
+function renderDiary(){
+  const letter=diaryPage===12,unlocked=letter?album.complete:album.unlocked.has(diaryPage),entry=memoryContent(STORY,diaryPage,settings.language);
+  $('diary-count').textContent=`${album.unlocked.size} / 12 · ${t('memoriesSaved')}`;$('diary-month').textContent=letter?t('finalLetter'):`${t('month')} ${String(diaryPage+1).padStart(2,'0')}`;
+  $('diary-date').textContent=letter?STORY.anniversaryDate:entry.date;
+  $('diary-chapter').textContent=letter?t('letterForYou'):(settings.language==='en'?CHAPTERS_EN:CHAPTERS)[diaryPage];
+  $('diary-caption').textContent=!unlocked?t(letter?'letterLocked':'memoryLocked'):letter?(STORY.finalMessage[settings.language]||STORY.finalMessage.es).trim()||t('placeholder'):entry.caption||t('captionPending');
+  $('diary-caption').classList.toggle('pending-caption',!unlocked||(!letter&&!entry.caption));
+  $('diary-signature').textContent=letter&&unlocked?`${settings.language==='en'?'With love':'Con amor'}, ${STORY.hisName} ♡`:'';
+  $('diary-book').classList.toggle('letter-page',letter);
+  if(letter){const seal=document.createElement('span'),label=document.createElement('p');seal.className='diary-seal';seal.textContent='♥';label.textContent=t('ourFirstYear');$('diary-photo').replaceChildren(seal,label);$('diary-photo').classList.remove('is-pending');}else photoView($('diary-photo'),entry,!unlocked);
+  $('diary-page-number').textContent=`${diaryPage+1} / 13`;$('diary-position').textContent=`${diaryPage+1} / 13`;$('diary-prev').disabled=diaryPage===0;$('diary-next').disabled=diaryPage===12;
+  $('diary-tabs').replaceChildren();for(let i=0;i<13;i++){const b=document.createElement('button');b.textContent=i===12?t('letter'):String(i+1).padStart(2,'0');b.className=i===diaryPage?'current':'';b.setAttribute('aria-label',i===12?t('finalLetter'):`${t('month')} ${i+1}`);if(i===diaryPage)b.setAttribute('aria-current','page');b.classList.toggle('unlocked',i===12?album.complete:album.unlocked.has(i));b.onclick=()=>{diaryPage=i;renderDiary();};$('diary-tabs').append(b);}
+}
+$('diary-prev').onclick=()=>{diaryPage=Math.max(0,diaryPage-1);renderDiary();};$('diary-next').onclick=()=>{diaryPage=Math.min(12,diaryPage+1);renderDiary();};
+// Restore already reached memories when opening a diary before resuming an old save.
+const priorProgress=storage.read(SAVE_KEY,null);
+if([1,2,3].includes(priorProgress?.v)&&Number.isInteger(priorProgress.checkpoint)&&priorProgress.checkpoint>=0&&priorProgress.checkpoint<12){const reached=priorProgress.v===3?validMemories(priorProgress.memories).filter(i=>i<=priorProgress.checkpoint):Array.from({length:priorProgress.checkpoint+1},(_,i)=>i);for(const i of reached)album.unlocked.add(i);if(priorProgress.finished)album.complete=true;saveAlbum();}
+
+const keyActions={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',KeyW:'jump',ArrowUp:'jump',KeyF:'fire',KeyJ:'fire',KeyE:'interact',ArrowDown:'interact',KeyS:'interact'};
 document.addEventListener('keydown',event=>{
   if(event.code==='Escape'&&inSession()&&!paused()){event.preventDefault();pauseGame();return;}
   if(!active()||paused()||event.ctrlKey||event.metaKey||/INPUT|SELECT|TEXTAREA/.test(event.target.tagName))return;
-  if(['ArrowLeft','ArrowRight','KeyA','KeyD','KeyF','KeyJ',...jumpKeys,...interactKeys].includes(event.code)){
-    event.preventDefault();sound.unlock();if(!heldKeys.has(event.code)){if(jumpKeys.has(event.code))input.jumpPressed=true;if(event.code==='KeyF'||event.code==='KeyJ')input.firePressed=true;if(interactKeys.has(event.code))input.interactPressed=true;}heldKeys.add(event.code);syncMovement();
-  }
+  const action=keyActions[event.code];if(action){event.preventDefault();sound.unlock();controls.press('key-'+event.code,action);}
 });
-document.addEventListener('keyup',event=>{heldKeys.delete(event.code);if(jumpKeys.has(event.code))input.jumpReleased=true;syncMovement();});
-document.querySelectorAll('[data-touch]').forEach(button=>{
-  button.addEventListener('pointerdown',event=>{event.preventDefault();if(!active()||paused())return;button.setPointerCapture(event.pointerId);const action=button.dataset.touch;touchActions.set(event.pointerId,action);if(action==='jump')input.jumpPressed=true;if(action==='fire')input.firePressed=true;if(action==='interact')input.interactPressed=true;syncMovement();sound.unlock();});
-  const release=event=>{if(touchActions.get(event.pointerId)==='jump')input.jumpReleased=true;touchActions.delete(event.pointerId);syncMovement();};
-  button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);button.addEventListener('contextmenu',e=>e.preventDefault());
-});
+document.addEventListener('keyup',event=>controls.release('key-'+event.code));
+const touchButtons=[...document.querySelectorAll('[data-touch]')];
+function touchFeedback(){for(const b of touchButtons)b.classList.toggle('pressed',controls.has(b.dataset.touch));}
+for(const button of touchButtons){
+  button.addEventListener('pointerdown',event=>{
+    event.preventDefault();if(!active()||paused()||game.kiss||game.doorTravel||game.finishSequence)return;
+    button.setPointerCapture(event.pointerId);controls.press('touch-'+event.pointerId,button.dataset.touch);touchFeedback();sound.unlock();
+  });
+  // A thumb may slide between directions without lifting, including off the pad.
+  button.addEventListener('pointermove',event=>{
+    const id='touch-'+event.pointerId,action=controls.held.get(id);
+    if(!['left','right','move-idle'].includes(action))return;
+    const target=touchButtons.find(b=>['left','right'].includes(b.dataset.touch)&&(()=>{const r=b.getBoundingClientRect();return event.clientX>=r.left-5&&event.clientX<=r.right+5&&event.clientY>=r.top-12&&event.clientY<=r.bottom+12;})());
+    controls.press(id,target?.dataset.touch||'move-idle');touchFeedback();
+  });
+  const release=event=>{controls.release('touch-'+event.pointerId);touchFeedback();};
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,release);
+  button.addEventListener('contextmenu',event=>event.preventDefault());
+}
 document.addEventListener('visibilitychange',()=>{clearInput();if(document.hidden){stopAuto();if(inSession()){if(active())saveProgress();if(!dialogs.some(d=>d.open))openDialog($('pause-dialog'));}sound.paused=true;}else sound.paused=document.hidden;});
 window.addEventListener('blur',()=>{clearInput();pauseGame();});window.addEventListener('pagehide',()=>{if(active())saveProgress();});
-window.addEventListener('resize',()=>renderer.resize());
+window.addEventListener('resize',()=>{clearInput();renderer.resize();});
 // Android invokes this on Back; it opens the same pause menu as Escape.
-window.nucitaBack=()=>{if($('settings-dialog').open)$('settings-dialog').close();else if($('help-dialog').open)$('help-dialog').close();else if($('phrases-dialog').open)$('phrases-dialog').close();else if($('pause-dialog').open)$('pause-dialog').close();else if(inSession())pauseGame();else if(screen!=='home')setScreen('home');else return false;return true;};
+window.nucitaBack=()=>{if($('diary-dialog').open)$('diary-dialog').close();else if($('memory-dialog').open)$('memory-dialog').close();else if($('settings-dialog').open)$('settings-dialog').close();else if($('help-dialog').open)$('help-dialog').close();else if($('phrases-dialog').open)$('phrases-dialog').close();else if($('pause-dialog').open)$('pause-dialog').close();else if(inSession())pauseGame();else if(screen!=='home')setScreen('home');else return false;return true;};
 window.nucitaPause=()=>{pauseGame();sound.paused=true;};
 window.nucitaResume=()=>{sound.paused=document.hidden;};
 
@@ -152,7 +202,7 @@ function frame(now){
   if(screen==='intro'&&!paused()){introElapsed+=dt;updateIntro();if(introElapsed>=INTRO_SECONDS)beginAdventure();}
   if(active()&&!paused()){
     accumulator+=dt;
-    while(accumulator>=1/60){game.update(1/60,input);input.jumpPressed=false;input.firePressed=false;input.jumpReleased=false;input.interactPressed=false;accumulator-=1/60;if(!active())break;}
+    while(accumulator>=1/60){game.update(1/60,input);controls.consume();accumulator-=1/60;if(!active()||paused()){accumulator=0;break;}}
     lastSave+=dt;if(lastSave>5){saveProgress();lastSave=0;}
   }else accumulator=0;
   renderer.draw(game,screen,paused()?0:dt,settings.language,settings.reduced,introElapsed);
