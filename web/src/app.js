@@ -3,7 +3,7 @@ import { Game, CHAPTERS, CHAPTERS_EN, GIFT_TEXTS, GIFT_TEXTS_EN, WORLD_WIDTH, PO
 import { Renderer, drawPortrait } from './render.js';
 import { AudioEngine } from './audio.js';
 import { Controls } from './controls.js';
-import { memoryContent, validMemories } from './memories.js';
+import { memoryContent, memoryDate, validMemories, isDiaryPageUnlocked, letterSignature, FLAG_MEMORY_COUNT, ANNIVERSARY_PAGE, LETTER_PAGE, DIARY_PAGE_COUNT } from './memories.js';
 import { EN, ES_EXTRA } from './i18n.js';
 const $=id=>document.getElementById(id);
 const storage={read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}},write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}};
@@ -39,7 +39,7 @@ const game=new Game(event=>{
   if(event.type==='secret-exit'){stopAuto();setScreen('playing');saveProgress();}
   if(event.type==='love-next')showLove(loveIndex+1);
   if(event.type==='love-page')showLove(event.index);
-  if(event.type==='finish'){stopAuto();album.complete=true;for(let i=0;i<12;i++)album.unlocked.add(i);saveAlbum();saveProgress();showEnding();}
+  if(event.type==='finish'){stopAuto();album.complete=true;for(let i=0;i<FLAG_MEMORY_COUNT;i++)album.unlocked.add(i);saveAlbum();saveProgress();showEnding();openDiary(ANNIVERSARY_PAGE);}
 });
 function active(){return screen==='playing'||screen==='secret';}
 function inSession(){return active()||screen==='intro';}
@@ -121,7 +121,7 @@ function renderPhraseList(){
   if(!list.children.length){const p=document.createElement('p');p.textContent=t('noResults');list.append(p);}
 }
 $('phrase-search').oninput=renderPhraseList;
-function renderLetter(){const message=STORY.finalMessage[settings.language]||STORY.finalMessage.es;$('final-letter').textContent=message.trim()||t('placeholder');$('final-letter').classList.toggle('placeholder-letter',!message.trim());$('letter-signature').textContent=`${settings.language==='en'?'With love':'Con amor'}, ${STORY.hisName} ♡`;$('ending-hearts').textContent=`${game.collected.size} / ${game.level.hearts.length} ${t('endStats')}`;$('ending-languages').textContent=seen.size;}
+function renderLetter(){const message=STORY.finalMessage[settings.language]||STORY.finalMessage.es;$('final-letter').textContent=message.trim()||t('placeholder');$('final-letter').classList.toggle('placeholder-letter',!message.trim());$('letter-signature').textContent=`${letterSignature(STORY,settings.language)} ♡`;$('ending-hearts').textContent=`${game.collected.size} / ${game.level.hearts.length} ${t('endStats')}`;$('ending-languages').textContent=seen.size;}
 function showEnding(){setScreen('ending');renderLetter();$('ending').scrollTop=0;}
 $('replay').onclick=()=>setScreen('characters');$('ending-home').onclick=()=>setScreen('home');
 function saveAlbum(){storage.write('nucita-diary-v1',{unlocked:[...album.unlocked],complete:album.complete});}
@@ -129,29 +129,30 @@ function photoView(container,entry,locked=false){
   container.replaceChildren();container.classList.toggle('is-pending',!entry.photo||locked);
   const placeholder=()=>{const icon=document.createElement('span'),label=document.createElement('p');icon.className='photo-placeholder-icon';icon.textContent=locked?'♡':'▧';icon.setAttribute('aria-hidden','true');label.textContent=t(locked?'lockedPhoto':'photoPending');container.replaceChildren(icon,label);};
   if(!entry.photo||locked){placeholder();return;}
-  const image=document.createElement('img');image.alt=entry.alt||`${t('memoryOf')} ${entry.date}`;image.decoding='async';image.onload=()=>container.classList.remove('is-pending');image.onerror=()=>{placeholder();container.classList.add('is-pending');container.querySelector('p').textContent=t('photoUnavailable');};image.src=new URL(entry.photo,new URL('../',import.meta.url)).href;container.append(image);
+  const image=document.createElement('img');image.alt=entry.alt||`${t('memoryOf')} ${entry.date}`;image.decoding='async';image.onload=()=>{if(container.contains(image))container.classList.remove('is-pending');};image.onerror=()=>{if(!container.contains(image))return;placeholder();container.classList.add('is-pending');container.querySelector('p').textContent=t('photoUnavailable');};image.src=new URL(entry.photo,new URL('../',import.meta.url)).href;container.append(image);
 }
 function showNextMemory(){if($('memory-dialog').open||!memoryQueue.length)return;memoryIndex=memoryQueue.shift();renderMemory();openDialog($('memory-dialog'));}
 function renderMemory(){const entry=memoryContent(STORY,memoryIndex,settings.language);$('memory-title').textContent=(settings.language==='en'?CHAPTERS_EN:CHAPTERS)[memoryIndex];$('memory-number').textContent=`${t('month')} ${String(memoryIndex+1).padStart(2,'0')} / 12`;$('memory-date').textContent=entry.date;$('memory-caption').textContent=entry.caption||t('captionPending');$('memory-caption').classList.toggle('pending-caption',!entry.caption);photoView($('memory-photo'),entry);}
 $('memory-continue').onclick=()=>$('memory-dialog').close();
 $('memory-dialog').addEventListener('close',()=>{if(memoryQueue.length)showNextMemory();});
-function openDiary(index){diaryPage=Number.isInteger(index)?index:Math.min(11,Math.max(0,...album.unlocked));renderDiary();openDialog($('diary-dialog'));}
+function openDiary(index){diaryPage=Number.isInteger(index)?Math.max(0,Math.min(LETTER_PAGE,index)):album.complete?ANNIVERSARY_PAGE:Math.min(FLAG_MEMORY_COUNT-1,Math.max(0,...album.unlocked));renderDiary();openDialog($('diary-dialog'));}
 for(const id of ['home-diary','pause-diary','ending-diary'])$(id).onclick=()=>openDiary();
 $('memory-diary').onclick=()=>openDiary(memoryIndex);
 function renderDiary(){
-  const letter=diaryPage===12,unlocked=letter?album.complete:album.unlocked.has(diaryPage),entry=memoryContent(STORY,diaryPage,settings.language);
-  $('diary-count').textContent=`${album.unlocked.size} / 12 · ${t('memoriesSaved')}`;$('diary-month').textContent=letter?t('finalLetter'):`${t('month')} ${String(diaryPage+1).padStart(2,'0')}`;
-  $('diary-date').textContent=letter?STORY.anniversaryDate:entry.date;
-  $('diary-chapter').textContent=letter?t('letterForYou'):(settings.language==='en'?CHAPTERS_EN:CHAPTERS)[diaryPage];
-  $('diary-caption').textContent=!unlocked?t(letter?'letterLocked':'memoryLocked'):letter?(STORY.finalMessage[settings.language]||STORY.finalMessage.es).trim()||t('placeholder'):entry.caption||t('captionPending');
+  const letter=diaryPage===LETTER_PAGE,anniversary=diaryPage===ANNIVERSARY_PAGE,unlocked=isDiaryPageUnlocked(album,diaryPage),entry=memoryContent(STORY,diaryPage,settings.language);
+  const memoryCount=album.complete?FLAG_MEMORY_COUNT+1:album.unlocked.size;
+  $('diary-count').textContent=`${memoryCount} / ${FLAG_MEMORY_COUNT+1} · ${t('memoriesSaved')}`;$('diary-month').textContent=letter?t('finalLetter'):anniversary?t('anniversaryPage'):`${t('month')} ${String(diaryPage+1).padStart(2,'0')}`;
+  $('diary-date').textContent=letter?memoryDate(ANNIVERSARY_PAGE,settings.language):entry.date;
+  $('diary-chapter').textContent=letter?t('letterForYou'):anniversary?t('ourFirstYear'):(settings.language==='en'?CHAPTERS_EN:CHAPTERS)[diaryPage];
+  $('diary-caption').textContent=!unlocked?t(letter?'letterLocked':anniversary?'anniversaryLocked':'memoryLocked'):letter?(STORY.finalMessage[settings.language]||STORY.finalMessage.es).trim()||t('placeholder'):entry.caption||t('captionPending');
   $('diary-caption').classList.toggle('pending-caption',!unlocked||(!letter&&!entry.caption));
-  $('diary-signature').textContent=letter&&unlocked?`${settings.language==='en'?'With love':'Con amor'}, ${STORY.hisName} ♡`:'';
+  $('diary-signature').textContent=letter&&unlocked?`${letterSignature(STORY,settings.language)} ♡`:'';
   $('diary-book').classList.toggle('letter-page',letter);
   if(letter){const seal=document.createElement('span'),label=document.createElement('p');seal.className='diary-seal';seal.textContent='♥';label.textContent=t('ourFirstYear');$('diary-photo').replaceChildren(seal,label);$('diary-photo').classList.remove('is-pending');}else photoView($('diary-photo'),entry,!unlocked);
-  $('diary-page-number').textContent=`${diaryPage+1} / 13`;$('diary-position').textContent=`${diaryPage+1} / 13`;$('diary-prev').disabled=diaryPage===0;$('diary-next').disabled=diaryPage===12;
-  $('diary-tabs').replaceChildren();for(let i=0;i<13;i++){const b=document.createElement('button');b.textContent=i===12?t('letter'):String(i+1).padStart(2,'0');b.className=i===diaryPage?'current':'';b.setAttribute('aria-label',i===12?t('finalLetter'):`${t('month')} ${i+1}`);if(i===diaryPage)b.setAttribute('aria-current','page');b.classList.toggle('unlocked',i===12?album.complete:album.unlocked.has(i));b.onclick=()=>{diaryPage=i;renderDiary();};$('diary-tabs').append(b);}
+  $('diary-page-number').textContent=`${diaryPage+1} / ${DIARY_PAGE_COUNT}`;$('diary-position').textContent=`${diaryPage+1} / ${DIARY_PAGE_COUNT}`;$('diary-prev').disabled=diaryPage===0;$('diary-next').disabled=diaryPage===LETTER_PAGE;
+  $('diary-tabs').replaceChildren();for(let i=0;i<DIARY_PAGE_COUNT;i++){const b=document.createElement('button');b.textContent=i===LETTER_PAGE?t('letter'):i===ANNIVERSARY_PAGE?t('anniversaryPage'):String(i+1).padStart(2,'0');b.className=i===diaryPage?'current':'';b.setAttribute('aria-label',i===LETTER_PAGE?t('finalLetter'):memoryDate(i,settings.language));if(i===diaryPage)b.setAttribute('aria-current','page');b.classList.toggle('unlocked',isDiaryPageUnlocked(album,i));b.onclick=()=>{diaryPage=i;renderDiary();};$('diary-tabs').append(b);}
 }
-$('diary-prev').onclick=()=>{diaryPage=Math.max(0,diaryPage-1);renderDiary();};$('diary-next').onclick=()=>{diaryPage=Math.min(12,diaryPage+1);renderDiary();};
+$('diary-prev').onclick=()=>{diaryPage=Math.max(0,diaryPage-1);renderDiary();};$('diary-next').onclick=()=>{diaryPage=Math.min(LETTER_PAGE,diaryPage+1);renderDiary();};
 // Restore already reached memories when opening a diary before resuming an old save.
 const priorProgress=storage.read(SAVE_KEY,null);
 if([1,2,3].includes(priorProgress?.v)&&Number.isInteger(priorProgress.checkpoint)&&priorProgress.checkpoint>=0&&priorProgress.checkpoint<12){const reached=priorProgress.v===3?validMemories(priorProgress.memories).filter(i=>i<=priorProgress.checkpoint):Array.from({length:priorProgress.checkpoint+1},(_,i)=>i);for(const i of reached)album.unlocked.add(i);if(priorProgress.finished)album.complete=true;saveAlbum();}

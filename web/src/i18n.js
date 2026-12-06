@@ -34,6 +34,12 @@ Object.assign(ES_EXTRA, {
   lockedPhoto:'Un recuerdo por descubrir',memoryLocked:'Llega a la bandera de este mes para abrir su recuerdo.',letterLocked:'Nuestra carta te espera al llegar a la meta.',memoryOf:'Nuestro recuerdo de',memoriesSaved:'recuerdos guardados',letter:'Carta',finalLetter:'Nuestra carta final',letterForYou:'Para ti, con todo mi amor.',ourFirstYear:'Nuestro primer año juntos. ♡',
   welcomeCombat:'Salta sobre los chismosos o dispara ♥. Las banderas guardan nuestros recuerdos.'
 });
+Object.assign(ES_EXTRA, {
+  anniversaryPage:'Aniversario',anniversaryLocked:'Nuestro recuerdo del primer aniversario te espera al llegar a la meta.'
+});
+Object.assign(EN, {
+  anniversaryPage:'Anniversary',anniversaryLocked:'Our first anniversary memory awaits you at the finish line.'
+});
 Object.assign(EN, {
   intro_twirl:'I took your hand to give you a little twirl…',
   intro_laugh:'Even though we stumbled that night while dancing, it was all magical and fun. I knew we connected instantly.',

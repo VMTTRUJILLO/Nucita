@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {Game,FLOOR,PLAYER_H,MONTH_WIDTH} from '../web/src/game.js';
 import {Controls} from '../web/src/controls.js';
 import {STORY} from '../web/config.js';
-import {memoryContent,memoryDate,validMemories} from '../web/src/memories.js';
+import {memoryContent,memoryDate,validMemories,isDiaryPageUnlocked,letterSignature,ANNIVERSARY_PAGE,LETTER_PAGE,DIARY_PAGE_COUNT} from '../web/src/memories.js';
 
 const steps=(game,n,input={})=>{for(let i=0;i<n;i++)game.update(1/60,input);};
 
@@ -64,10 +64,25 @@ test('multitáctil: mover, saltar y disparar juntos; soltar un dedo no cancela o
   c.release('jump1');assert.equal(c.state.jumpReleased,false);c.release('jump2');assert.equal(c.state.jumpReleased,true);assert.equal(c.state.right,true);
   c.press('thumb','left');assert.equal(c.state.right,false);assert.equal(c.state.left,true);c.clear();assert.equal(c.held.size,0);assert.ok(Object.values(c.state).every(v=>v===false));
 });
-test('el diario tiene doce espacios, fechas correctas y textos seguros sin inventar contenido',()=>{
-  assert.equal(STORY.memories.length,12);assert.equal(memoryDate(0,'en'),'December 2025');assert.equal(memoryDate(11,'en'),'November 2026');
-  assert.ok(STORY.memories.every((_,i)=>!memoryContent(STORY,i).photo&&!memoryContent(STORY,i).caption));
+test('el diario distingue diciembre inicial, aniversario y carta; los comentarios pendientes siguen vacíos',()=>{
+  assert.equal(STORY.memories.length,13);assert.equal(memoryDate(0,'en'),'December 9, 2025');assert.equal(memoryDate(11,'en'),'November 2026');
+  assert.equal(memoryDate(ANNIVERSARY_PAGE,'es'),'9 de diciembre de 2026');
+  assert.ok(STORY.memories.slice(0,12).every((_,i)=>!memoryContent(STORY,i).caption));
+  assert.ok(memoryContent(STORY,ANNIVERSARY_PAGE).caption.startsWith('Este mes aún no nos deja un recuerdo en fotografía'));
+  assert.equal(memoryContent(STORY,ANNIVERSARY_PAGE,'en').caption,memoryContent(STORY,ANNIVERSARY_PAGE,'es').caption);
+  assert.equal(STORY.finalMessage.es,'');assert.equal(letterSignature(STORY),'De tu chiquito');
   const custom={memories:[{photo:'./assets/memories/01.jpg',caption:{es:'Un recuerdo <3'},alt:{es:'Nuestra foto'}}]};
   assert.equal(memoryContent(custom,0,'en').caption,'Un recuerdo <3');assert.equal(memoryContent(custom,0,'en').alt,'Nuestra foto');
   assert.deepEqual(validMemories([1,0,1,-1,12,'2',11,null]),[0,1,11]);
+});
+test('las doce banderas no abren el aniversario ni la carta hasta terminar; los álbumes antiguos completos sí',()=>{
+  const album={unlocked:new Set(Array.from({length:12},(_,i)=>i)),complete:false};
+  assert.equal(isDiaryPageUnlocked(album,11),true);
+  assert.equal(isDiaryPageUnlocked(album,ANNIVERSARY_PAGE),false);
+  assert.equal(isDiaryPageUnlocked(album,LETTER_PAGE),false);
+  album.complete=true;
+  for(let i=0;i<DIARY_PAGE_COUNT;i++)assert.equal(isDiaryPageUnlocked(album,i),true);
+  album.unlocked.clear();assert.equal(isDiaryPageUnlocked(album,ANNIVERSARY_PAGE),true);assert.equal(isDiaryPageUnlocked(album,LETTER_PAGE),true);
+  for(const i of [-1,DIARY_PAGE_COUNT,'12',NaN])assert.equal(isDiaryPageUnlocked(album,i),false);
+  const fresh={unlocked:new Set([0]),complete:false};assert.equal(isDiaryPageUnlocked(fresh,0),true);assert.equal(isDiaryPageUnlocked(fresh,1),false);
 });
