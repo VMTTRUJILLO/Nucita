@@ -1,7 +1,7 @@
 // Tu carta se cambia aquí. Luego: npm run build (web) / npm run android:sync (APK).
 // Usa saltos de línea dentro de las comillas invertidas para separar párrafos.
 export const STORY = {
-  version: '1.5.0',
+  version: '1.6.0',
   music: {
     title: 'Por el Resto de Mi Vida',
     artist: 'Andrés Cepeda',
@@ -127,36 +127,36 @@ export const STORY = {
       }
     },
     {
-      "photo": "",
+      "photo": "./assets/memories/11-octubre-2026.jpg",
       "caption": {
         "es": "",
         "en": ""
       },
       "alt": {
-        "es": "",
-        "en": ""
+        "es": "Los dos con maquillaje y brillantes en el rostro, en una noche juntos.",
+        "en": "The two of us with face makeup and rhinestones on a night out."
       }
     },
     {
-      "photo": "",
+      "photo": "./assets/memories/12-noviembre-2026.jpg",
       "caption": {
         "es": "",
         "en": ""
       },
       "alt": {
-        "es": "",
-        "en": ""
+        "es": "Nuestro abrazo en su graduación, con toga y estola amarilla.",
+        "en": "Our embrace at her graduation, with a gown and yellow stole."
       }
     },
     {
-      "photo": "",
+      "photo": "./assets/memories/13-diciembre-2026.jpg",
       "caption": {
         "es": "Este mes aún no nos deja un recuerdo en fotografía, pero mira amor, nuestra primer foto juntos, hoy ya cumplimos un año desde que nuestros corazones decidieron unirse, y hoy mismo remplazaremos para nuestro diario esta foto, por una que deje plasmada el momento de felicidad que estamos viviendo justo ahora, que refleje nuestra alegría y sentimiento, sonríe mi chiquita, y no sonrías solo para capturar este momento, sonríe para la vida mi amor, Te mamo con toda mi alma  feliz primer año nucita ✨💝",
         "en": ""
       },
       "alt": {
-        "es": "",
-        "en": ""
+        "es": "Nuestra primera foto juntos, guardada para el primer aniversario.",
+        "en": "Our first photo together, saved for our first anniversary."
       }
     }
   ],

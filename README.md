@@ -1,8 +1,8 @@
 # Nucita · Un año juntos ♡
 
-**Versión 1.5.0 — primer aniversario: 9 de diciembre de 2026.**
+**Versión 1.6.0 — primer aniversario: 9 de diciembre de 2026.**
 
-Un juego de plataformas 2D original, hecho para dos personas: doce meses de camino por Rivera, unas termales y un mirador en las montañas, con una carta al final. Los gráficos y los efectos se generan en el propio juego; la canción oficial viene incluida. El diario incluye las diez fotografías aportadas, de diciembre de 2025 a septiembre de 2026; los personajes siguen dibujados en píxeles.
+Un juego de plataformas 2D original, hecho para dos personas: doce meses de camino por Rivera, unas termales y un mirador en las montañas, con una carta al final. Los gráficos y los efectos se generan en el propio juego; la canción oficial viene incluida. El diario incluye las trece fotografías aportadas, de diciembre de 2025 a diciembre de 2026; los personajes siguen dibujados en píxeles.
 
 ## Qué incluye
 
@@ -16,8 +16,8 @@ Un juego de plataformas 2D original, hecho para dos personas: doce meses de cami
 - Tres escenarios originales en píxeles, cuatro meses por escenario: calle nocturna de Rivera (1–4), termales de piscinas curvas de piedra, vapor y cabaña iluminada (5–8), mirador con terraza, barandas, telescopio, valle y carpa (9–12). Estos escenarios se dibujan en Canvas.
 - Púas altas de color claro, señales amarillas, bases con franjas de peligro y bordes marcados en los huecos. Los surtidores de vapor y viento avisan durante al menos un segundo antes de activarse.
 - Ladrillos que se rompen desde abajo, bloques sorpresa, cuatro resortes, tres pares de puertas de atajo opcionales y una escalera que termina en la bandera del castillo rosa. La llegada baja la bandera y reúne a los dos personajes antes de abrir la carta. Los atajos cruzan el hueco del mismo mes y no saltan recuerdos.
-- Doce recuerdos al alcanzar las banderas: la partida se pausa para mostrar una foto y su comentario. El diario conserva trece recuerdos (diciembre de 2025 a diciembre de 2026) y una página independiente para la carta. Al llegar a la meta se abre el recuerdo del aniversario. Se consulta desde inicio, pausa, cada foto y el final. Las diez primeras fotos ya están incluidas; octubre, noviembre y diciembre de 2026 esperan sus fotos. Los comentarios siguen pendientes, salvo el texto del aniversario.
-- Guardado local al llegar a las banderas y durante la partida. Las caídas conservan los corazones. Se aceptan las partidas guardadas de las versiones 1.0–1.4; los meses ya cruzados aparecen en el diario sin repetir los avisos.
+- Doce recuerdos al alcanzar las banderas: la partida se pausa para mostrar una foto y su comentario. El diario conserva trece recuerdos (diciembre de 2025 a diciembre de 2026) y una página independiente para la carta. Al llegar a la meta se abre el recuerdo del aniversario. Se consulta desde inicio, pausa, cada foto y el final. Las trece fotos están incluidas, también octubre, noviembre y el aniversario de diciembre de 2026. Los comentarios siguen pendientes, salvo el texto del aniversario.
+- Guardado local al llegar a las banderas y durante la partida. Las caídas conservan los corazones. Se aceptan las partidas guardadas de las versiones 1.0–1.5; los meses ya cruzados aparecen en el diario sin repetir los avisos.
 - Un túnel junto al letrero **TE AMO**, cerca de la cuarta bandera. Dentro aparece él animado: 100 frases, reproducción secuencial, búsqueda y diez regalos que permiten saltar entre grupos de idiomas.
 - Carta final preparada para insertar tu mensaje. Por ahora muestra un marcador de sorpresa pendiente.
 - Controles táctiles ampliados, con botones separados para mover, saltar, disparar y entrar. La zona de juego deja espacio para los pulgares. Se puede deslizar entre direcciones y usar varios dedos a la vez. El salto acepta pulsaciones ligeramente antes de aterrizar o justo después de abandonar un borde; soltarlo antes produce un salto más corto.
@@ -78,7 +78,7 @@ El volumen y el botón de sonido siguen disponibles. Al dejar la aplicación o p
 
 En **[web/config.js](web/config.js)**, `STORY.memories` tiene trece entradas ordenadas de **diciembre de 2025 a diciembre de 2026**. Las doce primeras se abren en las banderas. La entrada 13 (índice 12) es la foto del aniversario, se abre al terminar el juego y contiene el comentario entregado para esa fecha. La carta va en otra página y usa `STORY.finalMessage`; su firma es `STORY.letterSignature` («De tu chiquito»).
 
-Las diez primeras fotos ya están asignadas. Consulta el [orden completo de fotografías](web/assets/memories/LEEME.md). Faltan las fotos de octubre, noviembre y diciembre de 2026. Los comentarios mensuales están vacíos: únicamente está cargado, sin reescribirlo, el mensaje del aniversario. Los álbumes completados en versiones anteriores desbloquean la nueva página automáticamente.
+Las trece fotos ya están asignadas. Consulta el [orden completo de fotografías](web/assets/memories/LEEME.md). Octubre muestra la foto con maquillaje, noviembre la graduación y diciembre de 2026 la primera foto juntos, acompañada por el mensaje del aniversario. Los comentarios mensuales están vacíos: únicamente está cargado, sin reescribirlo, el mensaje del aniversario. Los álbumes completados en versiones anteriores desbloquean la nueva página automáticamente.
 
 Guarda las fotos en `web/assets/memories/` y completa su entrada:
 
@@ -176,5 +176,7 @@ Salida: `android/app/build/outputs/apk/debug/app-debug.apk`. `android:sync` copi
 La versión 1.4 añade pruebas de las doce fotos, migración del guardado, saltos sobre enemigos, puertas de ida y vuelta, ladrillos, resortes, salto anticipado y controles con varios dedos. Se revisaron fotogramas de Canvas, la decodificación del MP3 y los recursos del APK. La vista previa interactiva del navegador quedó bloqueada por el entorno; la respuesta táctil debe verificarse también en el celular de destino.
 
 La versión 1.5 verifica la separación entre el recuerdo del aniversario y la carta, su desbloqueo al terminar, las fechas de ambos diciembres y la conservación de los comentarios pendientes. Las fotos originales se copian completas en la web y el APK.
+
+La versión 1.6 completa las fotos de octubre, noviembre y diciembre de 2026. Conserva sin cambios el mensaje del aniversario, los comentarios pendientes y la firma «De tu chiquito».
 
 Para una siguiente versión, actualiza `package.json` y `STORY.version` en `web/config.js`. El nombre de versión Android y su código se derivan de `package.json`.

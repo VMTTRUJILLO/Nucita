@@ -1,6 +1,6 @@
 # Nuestro diario
 
-Las diez fotos recibidas están incluidas sin modificar, en el orden indicado:
+Las trece fotos recibidas están incluidas sin modificar, en el orden indicado:
 
 | Fecha | Archivo | Foto |
 | --- | --- | --- |
@@ -14,9 +14,9 @@ Las diez fotos recibidas están incluidas sin modificar, en el orden indicado:
 | Julio de 2026 | 08-julio-2026.jpg | Celebración con pastel y peluches |
 | Agosto de 2026 | 09-agosto-2026.jpg | Espejo del restaurante |
 | Septiembre de 2026 | 10-septiembre-2026.jpg | Sombreros y adornos de colores |
-| Octubre de 2026 | Pendiente | Entrada 11, índice 10 |
-| Noviembre de 2026 | Pendiente | Entrada 12, índice 11 |
-| 9 de diciembre de 2026 | Pendiente | Entrada 13, índice 12: aniversario |
+| Octubre de 2026 | 11-octubre-2026.jpg | Maquillaje y brillantes en el rostro |
+| Noviembre de 2026 | 12-noviembre-2026.jpg | Abrazo en la graduación |
+| 9 de diciembre de 2026 | 13-diciembre-2026.jpg | Primera foto juntos, para el aniversario |
 
 Los comentarios de las doce primeras entradas están vacíos. El texto entregado
 para el aniversario ya está reservado en la entrada 13, exactamente como se recibió.
