@@ -1,6 +1,7 @@
 node_modules/
 dist/
 *.apk
+!releases/Nucita-2.0.0.apk
 *.aab
 *.zip
 *.tar.gz

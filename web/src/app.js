@@ -3,6 +3,8 @@ import { Game, CHAPTERS, CHAPTERS_EN, GIFT_TEXTS, GIFT_TEXTS_EN, WORLD_WIDTH, PO
 import { Renderer, drawPortrait } from './render.js';
 import { AudioEngine } from './audio.js';
 import { Controls } from './controls.js';
+import { createPhotoStore, preparePhoto } from './anniversary-photo.js';
+import { renderRomanticLetter } from './letter.js';
 import { memoryContent, memoryDate, memoryLabel, validMemories, isDiaryPageUnlocked, letterSignature, letterContent, FLAG_MEMORY_COUNT, ANNIVERSARY_PAGE, LETTER_PAGE, DIARY_PAGE_COUNT } from './memories.js';
 import { EN, ES_EXTRA } from './i18n.js';
 const $=id=>document.getElementById(id);
@@ -21,6 +23,8 @@ const controls=new Controls(),input=controls.state;
 const albumSaved=storage.read('nucita-diary-v1',{});
 const album={unlocked:new Set(validMemories(albumSaved?.unlocked)),complete:albumSaved?.complete===true};
 let diaryPage=0,memoryIndex=0;const memoryQueue=[];
+const photoStore=createPhotoStore();
+let anniversaryPhotoURL='',photoBusy=false,photoStatus='',photoReady;
 const dialogs=[...document.querySelectorAll('dialog')];
 const game=new Game(event=>{
   sound.effect(event.type);
@@ -121,13 +125,13 @@ function renderPhraseList(){
   if(!list.children.length){const p=document.createElement('p');p.textContent=t('noResults');list.append(p);}
 }
 $('phrase-search').oninput=renderPhraseList;
-function renderLetter(){const message=letterContent(STORY,settings.language);$('final-letter').textContent=message;$('final-letter').hidden=!message;$('letter-signature').textContent=`${letterSignature(STORY,settings.language)} ♡`;$('ending-hearts').textContent=`${game.collected.size} / ${game.level.hearts.length} ${t('endStats')}`;$('ending-languages').textContent=seen.size;}
+function renderLetter(){const message=letterContent(STORY,settings.language);renderRomanticLetter($('final-letter'),message,t('letterDate'));$('final-letter').hidden=!message;$('letter-signature').textContent=`${letterSignature(STORY,settings.language)} ♡`;$('ending-hearts').textContent=`${game.collected.size} / ${game.level.hearts.length} ${t('endStats')}`;$('ending-languages').textContent=seen.size;}
 function showEnding(){setScreen('ending');renderLetter();$('ending').scrollTop=0;}
 $('replay').onclick=()=>setScreen('characters');$('ending-home').onclick=()=>setScreen('home');
 function saveAlbum(){storage.write('nucita-diary-v1',{unlocked:[...album.unlocked],complete:album.complete});}
 function photoView(container,entry,locked=false){
   container.replaceChildren();container.classList.toggle('is-pending',!entry.photo||locked);
-  const placeholder=()=>{const icon=document.createElement('span'),label=document.createElement('p');icon.className='photo-placeholder-icon';icon.textContent=locked?'♡':'▧';icon.setAttribute('aria-hidden','true');label.textContent=t(locked?'lockedPhoto':'photoUnavailable');container.replaceChildren(icon,label);};
+  const placeholder=()=>{const icon=document.createElement('span'),label=document.createElement('p');icon.className='photo-placeholder-icon';icon.textContent=locked?'♡':'▧';icon.setAttribute('aria-hidden','true');label.textContent=t(locked?'lockedPhoto':entry.index===ANNIVERSARY_PAGE?'anniversaryPhotoEmpty':'photoUnavailable');container.replaceChildren(icon,label);};
   if(!entry.photo||locked){placeholder();return;}
   const image=document.createElement('img');image.alt=entry.alt||`${t('memoryOf')} ${entry.date}`;image.decoding='async';image.onload=()=>{if(container.contains(image))container.classList.remove('is-pending');};image.onerror=()=>{if(!container.contains(image))return;placeholder();container.classList.add('is-pending');container.querySelector('p').textContent=t('photoUnavailable');};image.src=new URL(entry.photo,new URL('../',import.meta.url)).href;container.append(image);
 }
@@ -140,20 +144,43 @@ for(const id of ['home-diary','pause-diary','ending-diary'])$(id).onclick=()=>op
 $('memory-diary').onclick=()=>openDiary(memoryIndex);
 function renderDiary(){
   const letter=diaryPage===LETTER_PAGE,anniversary=diaryPage===ANNIVERSARY_PAGE,unlocked=isDiaryPageUnlocked(album,diaryPage),entry=memoryContent(STORY,diaryPage,settings.language);
-  const memoryCount=album.complete?FLAG_MEMORY_COUNT+1:album.unlocked.size;
+  if(anniversary&&anniversaryPhotoURL)entry.photo=anniversaryPhotoURL;
+  const memoryCount=album.complete?FLAG_MEMORY_COUNT+(anniversaryPhotoURL?1:0):album.unlocked.size;
   $('diary-count').textContent=`${memoryCount} / ${FLAG_MEMORY_COUNT+1} · ${t('memoriesSaved')}`;$('diary-month').textContent=letter?t('letter'):memoryLabel(diaryPage,settings.language);
   $('diary-date').textContent=letter?memoryDate(ANNIVERSARY_PAGE,settings.language):entry.date;
   $('diary-chapter').textContent=letter?t('finalLetter'):anniversary?t('ourFirstYear'):diaryPage===0?'Nucita':(settings.language==='en'?CHAPTERS_EN:CHAPTERS)[diaryPage];
   const message=!unlocked?t(letter?'letterLocked':anniversary?'anniversaryLocked':'memoryLocked'):letter?letterContent(STORY,settings.language):entry.caption;
-  $('diary-caption').textContent=message;$('diary-caption').hidden=!message;
+  if(letter&&unlocked)renderRomanticLetter($('diary-caption'),message,t('letterDate'));
+  else{$('diary-caption').classList.remove('romantic-letter-body');$('diary-caption').textContent=message;}
+  $('diary-caption').hidden=!message;
   $('diary-caption').classList.toggle('pending-caption',!unlocked);
   $('diary-signature').textContent=letter&&unlocked?`${letterSignature(STORY,settings.language)} ♡`:'';
   $('diary-book').classList.toggle('letter-page',letter);
+  $('anniversary-tools').hidden=!anniversary||!unlocked;
+  $('anniversary-gallery').textContent=t(anniversaryPhotoURL?'replacePhoto':'choosePhoto');
+  $('anniversary-camera').disabled=$('anniversary-gallery').disabled=photoBusy;
+  $('anniversary-photo-status').textContent=photoBusy?t('photoSaving'):photoStatus?t(photoStatus):t('photoLocalNote');
   if(letter){const seal=document.createElement('span'),label=document.createElement('p');seal.className='diary-seal';seal.textContent='♥';label.textContent=t('ourFirstYear');$('diary-photo').replaceChildren(seal,label);$('diary-photo').classList.remove('is-pending');}else photoView($('diary-photo'),entry,!unlocked);
   $('diary-page-number').textContent=`${diaryPage+1} / ${DIARY_PAGE_COUNT}`;$('diary-position').textContent=`${diaryPage+1} / ${DIARY_PAGE_COUNT}`;$('diary-prev').disabled=diaryPage===0;$('diary-next').disabled=diaryPage===LETTER_PAGE;
   $('diary-tabs').replaceChildren();for(let i=0;i<DIARY_PAGE_COUNT;i++){const b=document.createElement('button');b.textContent=i===LETTER_PAGE?t('letter'):i===0?'Nucita':String(i).padStart(2,'0');b.className=i===diaryPage?'current':'';b.setAttribute('aria-label',i===LETTER_PAGE?t('finalLetter'):`${memoryLabel(i,settings.language)} · ${memoryDate(i,settings.language)}${i===ANNIVERSARY_PAGE?' · '+t('anniversaryPage'):''}`);if(i===diaryPage)b.setAttribute('aria-current','page');b.classList.toggle('unlocked',isDiaryPageUnlocked(album,i));b.onclick=()=>{diaryPage=i;renderDiary();};$('diary-tabs').append(b);}
 }
 $('diary-prev').onclick=()=>{diaryPage=Math.max(0,diaryPage-1);renderDiary();};$('diary-next').onclick=()=>{diaryPage=Math.min(LETTER_PAGE,diaryPage+1);renderDiary();};
+$('anniversary-gallery').onclick=()=>$('anniversary-file').click();
+$('anniversary-camera').onclick=()=>$('anniversary-capture').click();
+for(const id of ['anniversary-file','anniversary-capture'])$(id).onchange=async event=>{
+  const file=event.target.files?.[0];event.target.value='';
+  if(!file||photoBusy||!album.complete)return;
+  photoBusy=true;photoStatus='';renderDiary();
+  try{
+    await photoReady;
+    const blob=await preparePhoto(file);
+    await photoStore.save(blob);
+    const previous=anniversaryPhotoURL;anniversaryPhotoURL=URL.createObjectURL(blob);
+    if(previous)URL.revokeObjectURL(previous);
+    photoStatus='photoSaved';
+  }catch(error){photoStatus=['photoInvalid','photoTooLarge','photoStorageError'].includes(error.message)?error.message:'photoStorageError';}
+  finally{photoBusy=false;if($('diary-dialog').open)renderDiary();}
+};
 // Restore already reached memories when opening a diary before resuming an old save.
 const priorProgress=storage.read(SAVE_KEY,null);
 if([1,2,3].includes(priorProgress?.v)&&Number.isInteger(priorProgress.checkpoint)&&priorProgress.checkpoint>=0&&priorProgress.checkpoint<12){const reached=priorProgress.v===3?validMemories(priorProgress.memories).filter(i=>i<=priorProgress.checkpoint):Array.from({length:priorProgress.checkpoint+1},(_,i)=>i);for(const i of reached)album.unlocked.add(i);if(priorProgress.finished)album.complete=true;saveAlbum();}
@@ -212,4 +239,5 @@ function frame(now){
   hudTick+=dt;if(hudTick>.12){if(active())updateHud();hudTick=0;}
   requestAnimationFrame(frame);
 }
+photoReady=photoStore.load().then(blob=>{if(blob)anniversaryPhotoURL=URL.createObjectURL(blob);}).catch(()=>{photoStatus='photoStorageError';}).finally(()=>{if($('diary-dialog').open)renderDiary();});
 translate();drawPortraits();setScreen('home');requestAnimationFrame(frame);

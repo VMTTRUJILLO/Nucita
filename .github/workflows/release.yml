@@ -1,0 +1,26 @@
+name: Descargar Nucita final
+on:
+  push:
+    branches: [main]
+    paths: ['releases/Nucita-2.0.0.apk']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar la descarga firmada
+        run: sha256sum --check releases/SHA256SUMS
+      - name: Publicar descarga permanente
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create v2.0.0
+          releases/Nucita-2.0.0.apk
+          delivery/Nucita-QR.png
+          releases/SHA256SUMS
+          --target "$GITHUB_SHA"
+          --title "Nucita 2.0.0 · Nuestro primer año"
+          --notes-file delivery/RELEASE.md

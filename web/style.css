@@ -84,3 +84,34 @@ dialog{border:1px solid #826083;border-radius:20px;background:#2c223b;color:var(
 /* Long personal messages scroll with the book; actions stay within reach. */
 .memory-actions{position:sticky;bottom:-1px;background:#f8edde;padding:14px 0 2px;z-index:2}
 .diary-controls{position:sticky;bottom:-1px;background:#332039;padding:14px 0 2px;z-index:2}
+
+/* Our anniversary: a new photograph and a letter written to last. */
+#diary-caption{white-space:pre-wrap;font:18px/1.8 var(--serif);overflow-wrap:anywhere;margin:0}
+.anniversary-tools{margin:24px 0 0;text-align:center}
+.anniversary-photo-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.anniversary-photo-actions button{min-height:48px;font-size:15px;padding:12px 16px}
+.anniversary-photo-actions .secondary{color:#71415a;border-color:#b48190;background:#fff7ed}
+#anniversary-photo-status{font:14px/1.65 var(--sans);color:#79596a;margin:15px auto 0;max-width:32ch}
+.ending-letter,.letter-page .diary-text-page{
+  background-color:#f3e3c5;
+  background-image:radial-gradient(ellipse at 0 0,#af71402b,transparent 48%),radial-gradient(ellipse at 100% 100%,#a5694426,transparent 48%),repeating-linear-gradient(0deg,transparent 0,transparent 3px,#74533507 4px);
+  border:1px solid #b98c58;outline:1px solid #c5a573;outline-offset:-12px;
+  color:#563b34;box-shadow:inset 0 0 45px #915c2826,0 18px 55px #160d2e55;
+}
+.ending-letter{padding:58px clamp(25px,6vw,64px) 32px;width:min(770px,100%)}
+.ending-letter h2{font:italic clamp(29px,5vw,42px)/1.25 var(--serif);color:#713d49}
+.letter-page{display:block;background:transparent;box-shadow:none}
+.letter-page .diary-photo-page{display:none}
+.letter-page .diary-text-page{padding:44px clamp(25px,5vw,64px) 60px;max-width:800px;margin:auto;display:block}
+.letter-page .book-flower{display:block;text-align:center;color:#ae814c;font-size:32px}
+.letter-page h3{font-size:clamp(28px,5vw,36px);text-align:center;color:#713d49;margin:10px 0 28px}
+.romantic-letter-body,.romantic-letter-body#final-letter,.romantic-letter-body#diary-caption{white-space:normal;text-align:left;font:18px/1.9 var(--serif);color:#563b34;overflow-wrap:break-word}
+.romantic-letter-body p{margin:0 0 1.25em}
+.romantic-letter-body .letter-date{text-align:right;color:#85664c;font:italic 15px/1.7 var(--serif);margin:8px 0 30px}
+.romantic-letter-body .letter-salutation{color:#843f50;font:italic 24px/1.5 var(--serif);margin-bottom:28px}
+.letter-opening::first-letter{float:left;font:64px/.85 var(--serif);margin:9px 8px 0 0;color:#943e52;text-shadow:1px 1px #dcc197}
+.romantic-letter-body .letter-closing{border-top:1px solid #b28b5366;padding-top:23px;font-style:italic}
+.letter-page #diary-signature,.ending-letter .letter-signature{text-align:right;font:italic 24px/1.7 var(--serif);color:#873e51;margin:30px 0 8px}
+.letter-seal{background:radial-gradient(circle at 35% 25%,#bd5366,#7d263e);border-color:#bc6b70;box-shadow:0 4px 8px #572c3d44}
+.ending-letter .ending-stats{border-top:1px solid #bd9a6e66;padding-top:22px}
+@media(max-width:520px){.romantic-letter-body,.romantic-letter-body#final-letter,.romantic-letter-body#diary-caption{font-size:17px;line-height:1.85}.letter-page .diary-text-page{padding-inline:23px}.letter-page .page-number{bottom:14px}.anniversary-photo-actions button{width:100%}}

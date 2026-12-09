@@ -54,3 +54,24 @@ Object.assign(EN, {
   help2:'Collect hearts, hit surprise blocks and break bricks from below. Stomp on gossips to bounce or shoot hearts. Every flag saves a photo in our diary and your progress.',
   help3:'Find the “I love you” tunnel for 100 languages. “Shortcut” doors cross that month’s gap: press E or Enter beside a door. Heart springs launch you higher.'
 });
+
+Object.assign(ES_EXTRA, {
+  letterDate:'9 de diciembre de 2026',
+  takePhoto:'Tomar foto', choosePhoto:'Elegir de la galería', replacePhoto:'Cambiar foto',
+  anniversaryPhotoEmpty:'Hoy escribimos este recuerdo juntos. ♡',
+  photoLocalNote:'La foto se guarda en este dispositivo. Conserva también el original en tu galería.',
+  photoSaving:'Guardando nuestro recuerdo…', photoSaved:'Nuestro recuerdo quedó guardado en este dispositivo. ♡',
+  photoInvalid:'No pudimos abrir esa foto. Prueba con una imagen JPG, PNG o WebP.',
+  photoTooLarge:'Elige una foto de hasta 20 MB.',
+  photoStorageError:'No pudimos guardar la foto. Libera espacio o revisa el almacenamiento del navegador e inténtalo de nuevo.'
+});
+Object.assign(EN, {
+  letterDate:'December 9, 2026',
+  takePhoto:'Take a photo', choosePhoto:'Choose from gallery', replacePhoto:'Change photo',
+  anniversaryPhotoEmpty:'Today, we make this memory together. ♡',
+  photoLocalNote:'Your photo stays on this device. Keep the original in your gallery too.',
+  photoSaving:'Saving our memory…', photoSaved:'Our memory is saved on this device. ♡',
+  photoInvalid:'We could not open that photo. Try a JPG, PNG or WebP image.',
+  photoTooLarge:'Choose a photo no larger than 20 MB.',
+  photoStorageError:'We could not save the photo. Free up space or check your browser storage and try again.'
+});

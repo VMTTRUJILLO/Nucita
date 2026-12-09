@@ -38,7 +38,7 @@
       <p class="home-note"><span class="mini-pixel-heart">♥</span> <span data-i18n="dedication">Hecho para ti. Para nosotros.</span></p>
     </div>
     <div class="scene-note"><span class="scene-note-line"></span><span data-i18n="worldName">EL VALLE DE NUESTROS RECUERDOS</span><span class="scene-note-dot">✦</span></div>
-    <footer class="home-footer"><span><span class="edition">01</span> <span data-i18n="edition">EDICIÓN ANIVERSARIO</span></span><span class="footer-middle" data-i18n="oneAdventure">Una aventura. Infinitas formas de quererte.</span><span>V 1.7 <span class="footer-heart">♡</span></span></footer>
+    <footer class="home-footer"><span><span class="edition">01</span> <span data-i18n="edition">EDICIÓN ANIVERSARIO</span></span><span class="footer-middle" data-i18n="oneAdventure">Una aventura. Infinitas formas de quererte.</span><span>V 2.0 <span class="footer-heart">♡</span></span></footer>
   </section>
 
   <section id="characters" class="screen character-screen" hidden>
@@ -86,8 +86,15 @@
     <div class="diary-heading"><div><p class="eyebrow" data-i18n="twelveMoments">DOCE MESES, NUESTRA HISTORIA</p><h2 id="diary-title" data-i18n="ourDiary">Nuestro diario</h2></div><p id="diary-count" aria-live="polite"></p></div>
     <nav class="diary-tabs" id="diary-tabs" aria-label="Páginas del diario"></nav>
     <div class="diary-book" id="diary-book" aria-live="polite">
-      <div class="diary-page diary-photo-page"><p class="memory-number" id="diary-month"></p><figure class="polaroid"><div class="memory-photo" id="diary-photo"></div><figcaption id="diary-date"></figcaption><span class="photo-heart" aria-hidden="true">♡</span></figure></div>
-      <div class="diary-page diary-text-page"><span class="book-flower" aria-hidden="true">✿</span><h3 id="diary-chapter"></h3><p id="diary-caption"></p><p id="diary-signature"></p><span class="page-number" id="diary-page-number"></span></div>
+      <div class="diary-page diary-photo-page"><p class="memory-number" id="diary-month"></p><figure class="polaroid"><div class="memory-photo" id="diary-photo"></div><figcaption id="diary-date"></figcaption><span class="photo-heart" aria-hidden="true">♡</span></figure>
+        <div id="anniversary-tools" class="anniversary-tools" hidden>
+          <div class="anniversary-photo-actions"><button class="primary" id="anniversary-camera" data-i18n="takePhoto">Tomar foto</button><button class="secondary" id="anniversary-gallery">Elegir de la galería</button></div>
+          <input id="anniversary-file" type="file" accept="image/*" hidden>
+          <input id="anniversary-capture" type="file" accept="image/*" capture="environment" hidden>
+          <p id="anniversary-photo-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="diary-page diary-text-page"><span class="book-flower" aria-hidden="true">✿</span><h3 id="diary-chapter"></h3><div id="diary-caption"></div><p id="diary-signature"></p><span class="page-number" id="diary-page-number"></span></div>
     </div>
     <div class="diary-controls"><button class="secondary" id="diary-prev" data-i18n="previousPage">Página anterior</button><span id="diary-position"></span><button class="secondary" id="diary-next" data-i18n="nextPage">Página siguiente</button></div>
   </dialog>
