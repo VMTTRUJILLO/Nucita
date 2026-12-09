@@ -34,12 +34,21 @@ jobs:
           VERSION=$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")
           mkdir -p downloads
           cp android/app/build/outputs/apk/debug/app-debug.apk "downloads/Nucita-${VERSION}-${GITHUB_RUN_NUMBER}.apk"
+          mkdir -p signing-tools
+          cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" signing-tools/apksigner.jar
           cd dist
           zip -r ../downloads/Nucita-web.zip .
       - uses: actions/upload-artifact@v4
         with:
           name: Nucita-web-y-APK
           path: downloads/*
+          retention-days: 90
+      # Public tooling only. The private signing key is never uploaded to Actions.
+      - name: Conservar verificador y firmador de Android
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nucita-apksigner
+          path: signing-tools/apksigner.jar
           retention-days: 90
   pages:
     runs-on: ubuntu-latest

@@ -6,8 +6,21 @@ export const DIARY_PAGE_COUNT = LETTER_PAGE + 1;
 
 export function memoryDate(index, language='es') {
   const date = new Date(Date.UTC(2025, 11 + index, 9, 12));
-  const day = index===0 || index===ANNIVERSARY_PAGE ? 'numeric' : undefined;
-  return new Intl.DateTimeFormat(language==='en'?'en':'es-CO', {day,month:'long',year:'numeric',timeZone:'UTC'}).format(date);
+  const day = index===0 ? 'numeric' : undefined;
+  const year = index===0 ? 'numeric' : undefined;
+  return new Intl.DateTimeFormat(language==='en'?'en':'es-CO', {day,month:'long',year,timeZone:'UTC'}).format(date);
+}
+
+// The opening memory is outside the anniversary's twelve completed months.
+// Keep saved indexes stable: January is index 1, December is index 12.
+export function memoryLabel(index, language='es') {
+  if (index===0) return 'Nucita';
+  if (!Number.isInteger(index) || index<1 || index>ANNIVERSARY_PAGE) return '';
+  return `${language==='en'?'Month':'Mes'} ${String(index).padStart(2,'0')}`;
+}
+
+export function letterContent(story, language='es') {
+  return (story.finalMessage?.[language] || story.finalMessage?.es || '').trim();
 }
 
 export function validMemories(values) {

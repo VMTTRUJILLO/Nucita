@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {Game,FLOOR,PLAYER_H,MONTH_WIDTH} from '../web/src/game.js';
 import {Controls} from '../web/src/controls.js';
 import {STORY} from '../web/config.js';
-import {memoryContent,memoryDate,validMemories,isDiaryPageUnlocked,letterSignature,ANNIVERSARY_PAGE,LETTER_PAGE,DIARY_PAGE_COUNT} from '../web/src/memories.js';
+import {memoryContent,memoryDate,memoryLabel,validMemories,isDiaryPageUnlocked,letterSignature,letterContent,ANNIVERSARY_PAGE,LETTER_PAGE,DIARY_PAGE_COUNT} from '../web/src/memories.js';
 
 const steps=(game,n,input={})=>{for(let i=0;i<n;i++)game.update(1/60,input);};
 
@@ -64,13 +64,22 @@ test('multitáctil: mover, saltar y disparar juntos; soltar un dedo no cancela o
   c.release('jump1');assert.equal(c.state.jumpReleased,false);c.release('jump2');assert.equal(c.state.jumpReleased,true);assert.equal(c.state.right,true);
   c.press('thumb','left');assert.equal(c.state.right,false);assert.equal(c.state.left,true);c.clear();assert.equal(c.held.size,0);assert.ok(Object.values(c.state).every(v=>v===false));
 });
-test('el diario distingue diciembre inicial, aniversario y carta; los comentarios pendientes siguen vacíos',()=>{
-  assert.equal(STORY.memories.length,13);assert.equal(memoryDate(0,'en'),'December 9, 2025');assert.equal(memoryDate(11,'en'),'November 2026');
-  assert.equal(memoryDate(ANNIVERSARY_PAGE,'es'),'9 de diciembre de 2026');
-  assert.ok(STORY.memories.slice(0,12).every((_,i)=>!memoryContent(STORY,i).caption));
+test('Nucita abre el diario sin desplazar enero, marzo, abril ni el aniversario',()=>{
+  assert.equal(STORY.memories.length,13);assert.equal(memoryDate(0,'en'),'December 9, 2025');assert.equal(memoryDate(11,'en'),'November');
+  assert.equal(memoryLabel(0),'Nucita');assert.equal(memoryDate(1),'enero');assert.equal(memoryDate(ANNIVERSARY_PAGE,'es'),'diciembre');
+  for(let i=1;i<=12;i++)assert.equal(memoryLabel(i),`Mes ${String(i).padStart(2,'0')}`);
+  assert.equal(memoryLabel(1,'en'),'Month 01');assert.equal(memoryLabel(13),'');
+  assert.ok(memoryContent(STORY,0).caption.includes('pedirte que unieramos oficialmente nuestros corazones'));
+  assert.ok(memoryContent(STORY,2).caption.includes('nuestro segundo mes'));
+  assert.equal(memoryContent(STORY,3).caption,'');
+  assert.ok(memoryContent(STORY,4).caption.includes('ya 4 meses'));
+  assert.ok(memoryContent(STORY,7).caption.includes('celebrar por primera vez tú cumpleaños'));
+  assert.ok(memoryContent(STORY,9).caption.includes('dollarcity'));
+  assert.equal(memoryContent(STORY,10).caption,'');assert.equal(memoryContent(STORY,11).caption,'');
   assert.ok(memoryContent(STORY,ANNIVERSARY_PAGE).caption.startsWith('Este mes aún no nos deja un recuerdo en fotografía'));
   assert.equal(memoryContent(STORY,ANNIVERSARY_PAGE,'en').caption,memoryContent(STORY,ANNIVERSARY_PAGE,'es').caption);
-  assert.equal(STORY.finalMessage.es,'');assert.equal(letterSignature(STORY),'De tu chiquito');
+  assert.equal(letterContent(STORY),'');assert.equal(letterSignature(STORY),'De tu chiquito');
+  assert.equal(letterContent({finalMessage:{es:'Mi carta <3',en:''}},'en'),'Mi carta <3');
   const custom={memories:[{photo:'./assets/memories/01.jpg',caption:{es:'Un recuerdo <3'},alt:{es:'Nuestra foto'}}]};
   assert.equal(memoryContent(custom,0,'en').caption,'Un recuerdo <3');assert.equal(memoryContent(custom,0,'en').alt,'Nuestra foto');
   assert.deepEqual(validMemories([1,0,1,-1,12,'2',11,null]),[0,1,11]);

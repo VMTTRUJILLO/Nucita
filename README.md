@@ -1,6 +1,6 @@
 # Nucita · Un año juntos ♡
 
-**Versión 1.6.0 — primer aniversario: 9 de diciembre de 2026.**
+**Versión 1.7.0 — primer aniversario: 9 de diciembre de 2026.**
 
 Un juego de plataformas 2D original, hecho para dos personas: doce meses de camino por Rivera, unas termales y un mirador en las montañas, con una carta al final. Los gráficos y los efectos se generan en el propio juego; la canción oficial viene incluida. El diario incluye las trece fotografías aportadas, de diciembre de 2025 a diciembre de 2026; los personajes siguen dibujados en píxeles.
 
@@ -16,10 +16,10 @@ Un juego de plataformas 2D original, hecho para dos personas: doce meses de cami
 - Tres escenarios originales en píxeles, cuatro meses por escenario: calle nocturna de Rivera (1–4), termales de piscinas curvas de piedra, vapor y cabaña iluminada (5–8), mirador con terraza, barandas, telescopio, valle y carpa (9–12). Estos escenarios se dibujan en Canvas.
 - Púas altas de color claro, señales amarillas, bases con franjas de peligro y bordes marcados en los huecos. Los surtidores de vapor y viento avisan durante al menos un segundo antes de activarse.
 - Ladrillos que se rompen desde abajo, bloques sorpresa, cuatro resortes, tres pares de puertas de atajo opcionales y una escalera que termina en la bandera del castillo rosa. La llegada baja la bandera y reúne a los dos personajes antes de abrir la carta. Los atajos cruzan el hueco del mismo mes y no saltan recuerdos.
-- Doce recuerdos al alcanzar las banderas: la partida se pausa para mostrar una foto y su comentario. El diario conserva trece recuerdos (diciembre de 2025 a diciembre de 2026) y una página independiente para la carta. Al llegar a la meta se abre el recuerdo del aniversario. Se consulta desde inicio, pausa, cada foto y el final. Las trece fotos están incluidas, también octubre, noviembre y el aniversario de diciembre de 2026. Los comentarios siguen pendientes, salvo el texto del aniversario.
-- Guardado local al llegar a las banderas y durante la partida. Las caídas conservan los corazones. Se aceptan las partidas guardadas de las versiones 1.0–1.5; los meses ya cruzados aparecen en el diario sin repetir los avisos.
+- Doce recuerdos al alcanzar las banderas: la partida se pausa para mostrar una foto y su comentario. El diario conserva trece recuerdos (diciembre de 2025 a diciembre de 2026) y una página independiente para la carta. Al llegar a la meta se abre el recuerdo del aniversario. Se consulta desde inicio, pausa, cada foto y el final. Las trece fotos están incluidas, también octubre, noviembre y el aniversario de diciembre de 2026. Incluye los mensajes de Nucita, enero, febrero y abril a septiembre, además del mensaje anterior del aniversario. Marzo, octubre, noviembre y la carta siguen sin texto; las páginas no muestran avisos de prueba.
+- Guardado local al llegar a las banderas y durante la partida. Las caídas conservan los corazones. Se aceptan las partidas guardadas de las versiones 1.0–1.6; los meses ya cruzados aparecen en el diario sin repetir los avisos.
 - Un túnel junto al letrero **TE AMO**, cerca de la cuarta bandera. Dentro aparece él animado: 100 frases, reproducción secuencial, búsqueda y diez regalos que permiten saltar entre grupos de idiomas.
-- Carta final preparada para insertar tu mensaje. Por ahora muestra un marcador de sorpresa pendiente.
+- «Carta de nuestro primer año juntos», con firma «De tu chiquito». El cuerpo permanece vacío hasta recibir la carta, sin textos de demostración.
 - Controles táctiles ampliados, con botones separados para mover, saltar, disparar y entrar. La zona de juego deja espacio para los pulgares. Se puede deslizar entre direcciones y usar varios dedos a la vez. El salto acepta pulsaciones ligeramente antes de aterrizar o justo después de abandonar un borde; soltarlo antes produce un salto más corto.
 - APK Android con los mismos recursos incluidos, sin conexión, anuncios, cuentas ni permisos de cámara o ubicación.
 
@@ -78,7 +78,7 @@ El volumen y el botón de sonido siguen disponibles. Al dejar la aplicación o p
 
 En **[web/config.js](web/config.js)**, `STORY.memories` tiene trece entradas ordenadas de **diciembre de 2025 a diciembre de 2026**. Las doce primeras se abren en las banderas. La entrada 13 (índice 12) es la foto del aniversario, se abre al terminar el juego y contiene el comentario entregado para esa fecha. La carta va en otra página y usa `STORY.finalMessage`; su firma es `STORY.letterSignature` («De tu chiquito»).
 
-Las trece fotos ya están asignadas. Consulta el [orden completo de fotografías](web/assets/memories/LEEME.md). Octubre muestra la foto con maquillaje, noviembre la graduación y diciembre de 2026 la primera foto juntos, acompañada por el mensaje del aniversario. Los comentarios mensuales están vacíos: únicamente está cargado, sin reescribirlo, el mensaje del aniversario. Los álbumes completados en versiones anteriores desbloquean la nueva página automáticamente.
+Las trece fotos ya están asignadas. Consulta el [orden completo de fotografías](web/assets/memories/LEEME.md). Octubre muestra la foto con maquillaje, noviembre la graduación y diciembre de 2026 la primera foto juntos, acompañada por el mensaje del aniversario. La página inicial se llama «Nucita». Enero es el mes 1 y diciembre el mes 12; los meses se muestran sin año, mientras el comienzo conserva la fecha del 9 de diciembre de 2025. Se mantienen los índices de guardado y el orden de las trece fotos. Están cargados los mensajes del comienzo, enero, febrero y abril a septiembre; abril dice «4 meses». Marzo, octubre y noviembre siguen vacíos. Diciembre conserva el mensaje entregado anteriormente hasta recibir una nueva versión. Los álbumes completados en versiones anteriores desbloquean la nueva página automáticamente.
 
 Guarda las fotos en `web/assets/memories/` y completa su entrada:
 
@@ -88,7 +88,7 @@ Guarda las fotos en `web/assets/memories/` y completa su entrada:
   alt: { es: `Descripción de la fotografía.`, en: `` } },
 ```
 
-Las rutas pueden ser JPG, PNG o WebP. Una foto vacía muestra un espacio reservado; un comentario vacío espera tu texto. No hace falta reiniciar el progreso al añadirlos: se cargan desde la configuración de la nueva versión. La traducción inglesa es opcional y usa el español si está vacía. La foto se muestra completa, sin recortar. Los textos se insertan como texto, sin interpretar HTML. El diario guarda localmente qué meses has descubierto, incluso al repetir la aventura; se conserva al actualizar con la misma firma de Android.
+Las rutas pueden ser JPG, PNG o WebP. Una foto vacía muestra un espacio reservado; un comentario vacío queda sin texto visible, sin avisos de contenido provisional. No hace falta reiniciar el progreso al añadirlos: se cargan desde la configuración de la nueva versión. La traducción inglesa es opcional y usa el español si está vacía. La foto se muestra completa, sin recortar. Los textos se insertan como texto, sin interpretar HTML. El diario guarda localmente qué meses has descubierto, incluso al repetir la aventura; se conserva al actualizar con la misma firma de Android.
 
 Después de añadir fotos, comentarios o la carta, reconstruye la web y el APK. El APK incluye las fotos para verlas sin conexión.
 
@@ -178,5 +178,13 @@ La versión 1.4 añade pruebas de las doce fotos, migración del guardado, salto
 La versión 1.5 verifica la separación entre el recuerdo del aniversario y la carta, su desbloqueo al terminar, las fechas de ambos diciembres y la conservación de los comentarios pendientes. Las fotos originales se copian completas en la web y el APK.
 
 La versión 1.6 completa las fotos de octubre, noviembre y diciembre de 2026. Conserva sin cambios el mensaje del aniversario, los comentarios pendientes y la firma «De tu chiquito».
+
+La versión 1.7 incorpora los mensajes personales, corrige la numeración del diario y renombra la carta. El QR de descarga queda pendiente hasta que se apruebe el producto final.
+
+### Firma de las descargas Android
+
+La firma local de las versiones 1.0–1.6 se perdió al limpiarse el entorno temporal. Los APK entregados desde 1.7 se firman con un nuevo archivo privado respaldado como `Nucita-firma-Android.keystore` (alias `androiddebugkey`; contraseña del almacén y de la clave: `android`). No se debe añadir ese archivo a GitHub ni a un artefacto público. La contraseña estándar no sustituye la protección del archivo privado. La primera instalación sobre las versiones anteriores requiere desinstalarlas y pierde su progreso local; las siguientes entregas deben reutilizar esta nueva clave.
+
+GitHub Actions sigue generando un APK de compilación con su firma de depuración propia. Para la descarga entregada al usuario, vuelve a firmarlo con el respaldo privado mediante `apksigner.jar`; el flujo adjunta esa herramienta oficial en un artefacto aparte. Comprueba la firma y que `assets/game/` coincida con la web antes de entregar el APK.
 
 Para una siguiente versión, actualiza `package.json` y `STORY.version` en `web/config.js`. El nombre de versión Android y su código se derivan de `package.json`.

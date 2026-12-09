@@ -18,9 +18,15 @@ Las trece fotos recibidas están incluidas sin modificar, en el orden indicado:
 | Noviembre de 2026 | 12-noviembre-2026.jpg | Abrazo en la graduación |
 | 9 de diciembre de 2026 | 13-diciembre-2026.jpg | Primera foto juntos, para el aniversario |
 
-Los comentarios de las doce primeras entradas están vacíos. El texto entregado
-para el aniversario ya está reservado en la entrada 13, exactamente como se recibió.
-La carta final es independiente y queda pendiente; su firma es «De tu chiquito».
+La página del comienzo se llama «Nucita». Enero es el mes 1 y diciembre el 12.
+Se conserva el orden interno de las fotos para no alterar el diario guardado.
+
+Los mensajes del comienzo, enero, febrero y abril a septiembre están incluidos.
+Marzo queda sin comentario por indicación del autor; abril dice «4 meses».
+Octubre y noviembre siguen vacíos. El texto anterior de diciembre se conserva
+junto a la foto del aniversario hasta recibir el mensaje definitivo.
+La «Carta de nuestro primer año juntos» queda sin cuerpo y con firma «De tu chiquito».
+Los espacios sin comentario no muestran texto de prueba en el juego.
 
 Completa `photo`, `caption` y `alt` en `STORY.memories`, en `web/config.js`.
 Las primeras doce entradas se descubren en las banderas; la del aniversario y
